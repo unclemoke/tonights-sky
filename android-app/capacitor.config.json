@@ -1,0 +1,25 @@
+{
+  "appId": "com.unclemoke.tonightssky",
+  "appName": "Tonight's Sky App",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "BackgroundRunner": {
+      "label": "com.unclemoke.tonightssky.check",
+      "src": "runner.js",
+      "event": "check",
+      "repeat": true,
+      "interval": 30,
+      "autoStart": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sky"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  },
+  "backgroundColor": "#000000"
+}

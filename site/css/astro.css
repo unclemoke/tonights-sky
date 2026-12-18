@@ -1,0 +1,323 @@
+/* Tonight's Sky. The round layout keeps the original 1080 x 1080 round-screen design px (scaled to fit by app.js); the stacked
+   layout (.col) is for phones. Dark colours for dark-adapted eyes. */
+:root {
+  --bg: #000; --panel: #0d1117; --line: #1f2a37; --dim: #6b7a8c; --text: #e8eef5; --accent: #ffb000;
+  --accent2: #3ad1ff; --bad: #ff4d4d; --faint: #4a5666; --pink: #ff5fc8;
+  --narrow: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "DejaVu Sans Condensed", sans-serif-condensed, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; }
+body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+a { color: var(--accent2); }
+button, input, select { font: inherit; color: inherit; }
+
+/* ------------------------------------------------------------ title block */
+#intro { width: 100%; max-width: 1100px; padding: 10px 12px 0; }
+#intro .titlerow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+#intro h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: .02em; }
+#intro .site { color: var(--accent); letter-spacing: .08em; }
+#intro .colon { color: var(--dim); }
+#intro .introlinks { display: inline-flex; gap: 14px; align-items: baseline; }
+#install-link { color: var(--accent2); font-size: 14px; text-decoration: none; }
+#install-link:hover { text-decoration: underline; }
+#intro-btn { background: none; border: 0; padding: 0; color: var(--accent2); cursor: pointer; font-size: 14px; }
+#intro-btn .caret { display: inline-block; transition: transform .15s; }
+#intro-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+#intro .lead { margin: 2px 0 0; font-size: 14px; line-height: 19px; color: #aab6c4; }
+#intro-more { font-size: 14px; line-height: 19px; color: #c8d2de; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+#intro .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; }
+#intro h3 { margin: 10px 0 2px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+#intro ul { margin: 0; padding-left: 18px; } #intro li { margin: 3px 0; }
+#intro p.pp { margin: 3px 0; }
+#intro-more > p { margin: 8px 0 2px; color: var(--dim); }
+#intro-more > p.madeby { font-style: italic; color: #8a98a8; }
+@media (max-width: 520px) {
+  #intro h1 { font-size: 18px; line-height: 23px; } #intro .site { display: block; font-size: 13px; }
+  #intro .colon { display: none; }
+}
+
+/* ------------------------------------------------------------ the bar: where and when */
+#bar { width: 100%; max-width: 1100px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: stretch; padding: 10px 12px 6px; }
+#bar .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1 1 300px; }
+#bar .grp + .grp { flex: 0 1 auto; }
+body { overflow-x: hidden; }
+@media (max-width: 520px) {
+  #bar .lbl { display: none; }
+  #dt { flex: 1 1 150px; max-width: none; }
+}
+#bar .lbl { font-size: 11px; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+#place-btn { flex: 1; min-width: 0; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 6px 12px; cursor: pointer; }
+#place-btn:hover, .tbtn:hover { border-color: #3a4654; }
+#place { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { display: block; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timebox { flex: 1; min-width: 110px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; }
+#when { font-size: 17px; }
+.tbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; cursor: pointer;
+  white-space: nowrap; min-height: 44px; }
+.tbtn.on { border-color: var(--accent); color: var(--accent); }
+#dt { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 44px; max-width: 200px; }
+
+/* ------------------------------------------------------------ location dialog */
+#locdlg { background: var(--panel); color: var(--text); border: 1px solid #3a4654; border-radius: 16px; width: min(560px, 94vw);
+  padding: 16px 18px; }
+#locdlg::backdrop { background: rgba(0, 0, 0, .7); }
+#locdlg h2 { margin: 0 0 10px; font-size: 20px; }
+#locdlg .row2 { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+#locdlg input { flex: 1; min-width: 90px; background: #000; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+#locdlg button { background: #1b2430; border: 1px solid #3a4654; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+#locdlg button.primary { border-color: var(--accent2); }
+#locdlg button.ready { background: var(--accent2); color: #000; border-color: var(--accent2); font-weight: 600;
+  animation: loc-nudge .6s ease-in-out 3; }       /* a spot was picked or typed: this button finishes the job */
+@keyframes loc-nudge { 50% { transform: scale(1.12); } }
+#locmsg { min-height: 20px; color: var(--accent2); font-size: 14px; }
+#locres { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+#locres .res { text-align: left; }
+#locres .res span { color: var(--dim); font-size: 13px; }
+#locmapbox { height: 300px; border-radius: 10px; margin: 8px 0; background: #111; }
+#locdlg .close { position: absolute; right: 12px; top: 10px; }
+#locdlg .note { color: var(--dim); font-size: 12px; margin-top: 10px; }
+
+/* ------------------------------------------------------------ the stage */
+#stage-wrap { position: relative; margin: 6px auto 0; }
+.astro { position: relative; font-variant-numeric: tabular-nums; }
+.astro.round { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; transform-origin: 0 0; }
+.astro.round .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #161e28; pointer-events: none; }
+footer { width: 100%; max-width: 1100px; padding: 8px 12px 16px; font-size: 12px; color: var(--dim); display: flex;
+  flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; }
+#status .ok { color: #5b8f6a; }
+#status .bad { color: #8a6a6a; }
+
+/* top: the Moon, the night's prospects on either side of it, and the rise / set lines below those */
+.astro.round .moonpic { position: absolute; left: 455px; top: 142px; width: 170px; height: 170px; }   /* the phase text under it ends on the lower rise / set line */
+.astro .moonpic canvas, .astro .moonpic svg { width: 100%; height: 100%; display: block; }
+.astro .rs { font-family: var(--narrow); font-stretch: condensed; font-size: 26px; line-height: 40px; white-space: nowrap; color: var(--text); }
+.astro.round .rs { position: absolute; top: 242px; font-size: 29px; line-height: 40px; }
+.astro.round .rs .hd { font-size: 20px; line-height: 32px; }
+.astro.round .rs.left { right: 680px; text-align: right; }
+.astro.round .rs.right { left: 680px; text-align: left; }
+
+/* the night's prospects: a band word over a bar of band segments (like sky darkness), astrophotography left, sightings
+   right; ▲ under the bar = the night (or what's left of it), ▼ over it = the best hour. Tap for what drives them. */
+.astro .gauges { font-family: var(--narrow); font-stretch: condensed; text-align: center; cursor: pointer; }
+.astro.round .gauges { position: absolute; top: 82px; width: 230px; }
+.astro.round .gauges.left { right: 652px; }
+.astro.round .gauges.right { left: 652px; }
+.astro .gauges .ghd { font-size: 19px; line-height: 24px; color: var(--dim); white-space: nowrap; letter-spacing: .02em; }
+.astro .gauges .gw { font-size: 36px; line-height: 42px; font-weight: 600; white-space: nowrap; }
+.astro .gauges .gw.b0 { color: #8a97a8; } .astro .gauges .gw.b1 { color: #86a9dc; }
+.astro .gauges .gw.b2 { color: #5cc79c; } .astro .gauges .gw.b3 { color: #f0c75e; }
+.astro .gauges .gbar { position: relative; display: flex; gap: 3px; width: 190px; height: 16px; margin: 14px auto 16px; }
+.astro .gauges .gbar i { flex: 1; border-radius: 3px; }
+.astro .gauges .mk { position: absolute; width: 0; height: 0; transform: translateX(-50%); border: 8px solid transparent; }
+.astro .gauges .mk.up { top: 19px; border-bottom: 11px solid #e8eef5; border-top: 0; }
+.astro .gauges .mk.dn { bottom: 19px; border-top: 11px solid #e8eef5; border-bottom: 0; }
+.astro .gauges .gnote { font-size: 19px; line-height: 24px; color: #aab6c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.astro .gauges:hover .gw, .astro .gauges:focus .gw { text-decoration: underline; text-decoration-color: #3a4654; text-decoration-thickness: 2px; }
+/* heads-up icons above the Moon: rain / snow, chilly, cold (tap or hover for the numbers) */
+.astro .heads { display: flex; gap: 8px; }
+.astro.round .heads { position: absolute; left: 540px; top: 62px; transform: translateX(-50%); }
+.astro .heads .hi { width: 38px; height: 38px; padding: 0; border: 0; background: none; cursor: pointer; }
+.astro .heads .hi svg { width: 100%; height: 100%; display: block; }
+.astro .heads .htip { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  padding: 6px 12px; border-radius: 10px; background: rgba(13, 17, 23, .96); border: 1px solid #3a4654;
+  font-family: var(--narrow); font-stretch: condensed; font-size: 22px; }
+.astro .heads .htip[hidden] { display: none; }
+.modal.merit ul { margin: 0; padding-left: 0; list-style: none; font-size: 23px; line-height: 31px; font-family: var(--narrow); font-stretch: condensed; }
+.modal.merit li { padding-left: 1.2em; text-indent: -1.2em; }
+.modal.merit li::before { display: inline-block; width: 1.2em; text-indent: 0; }
+.modal.merit li.good::before { content: "+"; color: #5cc79c; }
+.modal.merit li.bad::before { content: "−"; color: #ff7a7a; }
+.modal.merit li.adv::before { content: "!"; color: var(--accent); }
+.modal.merit li.ev::before { content: "★"; color: var(--accent2); }
+.modal.merit .body { flex-direction: column; overflow-y: auto; }
+.modal.merit .grid { flex: none; overflow: visible; }
+.modal.merit .how { font-size: 18px; line-height: 24px; color: var(--dim); }
+.astro .rs .hd { font-size: 19px; line-height: 34px; letter-spacing: .28em; color: var(--dim); font-family: system-ui, sans-serif; }
+.astro .rs.left .hd { margin-right: -.28em; }
+.astro .rs .k { color: var(--dim); }
+.astro .rs .cd { color: var(--accent2); }
+.astro .rs .az { color: var(--dim); }
+.astro .rs .none { color: var(--faint); }
+.astro .phase-txt { font-size: 20px; color: var(--dim); white-space: nowrap; font-family: var(--narrow); font-stretch: condensed; }
+.astro.round .phase-txt { position: absolute; left: 540px; top: 316px; transform: translateX(-50%); font-size: 25px; }
+
+/* the night plot */
+.astro.round .plot { position: absolute; overflow: visible; }
+.astro .rowname { font-size: 23px; font-family: var(--narrow); font-stretch: condensed; }
+.astro .tick { font-size: 22px; font-family: var(--narrow); font-stretch: condensed; }
+.astro .tip { position: absolute; padding: 6px 12px; border-radius: 10px; background: rgba(13, 17, 23, .94); border: 1px solid #3a4654;
+  font-size: 22px; white-space: nowrap; pointer-events: none; z-index: 3; font-family: var(--narrow); font-stretch: condensed; }
+.astro .tip[hidden] { display: none; }
+.astro .tip b { color: var(--accent); font-weight: 600; }
+.astro .nonight { font-size: 30px; color: var(--dim); text-align: center; }
+.astro.round .nonight { position: absolute; left: 540px; top: 520px; transform: translateX(-50%); }
+
+/* bottom: weather and Kp */
+.astro .wx { font-size: 27px; line-height: 38px; white-space: nowrap; }
+.astro.round .wx { position: absolute; right: 556px; top: 668px; text-align: right; }
+.astro .wx .k { color: var(--dim); font-size: 21px; letter-spacing: .06em; text-transform: uppercase; margin-right: 8px; }
+.astro .wx .gap { display: inline-block; width: 26px; }
+.astro .wx .v { color: var(--text); }
+.astro .wx .u { color: var(--dim); font-size: 20px; margin-left: 3px; }
+.astro .wx .err { color: var(--dim); font-size: 21px; }
+.astro .wx .when { color: var(--faint); font-size: 19px; }
+.astro .kp { display: inline-flex; align-items: center; gap: 10px; }
+.astro .kpbar { position: relative; display: inline-block; width: 230px; height: 20px; border-radius: 10px; background: #1a222c;
+  overflow: hidden; vertical-align: middle; border: 1px solid #2a3440; }
+.astro .kpbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: #5b8f6a; }
+.astro .kpbar.some i { background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+.astro .kpbar.high { overflow: visible; }
+.astro .kpbar.high i { background: linear-gradient(90deg, #f00, #f80, #ff0, #0f0, #0ff, #00f, #f0f, #f00, #f80, #ff0);
+  background-size: 300% 100%; animation: astro-rainbow .35s linear infinite; box-shadow: 0 0 18px #fff, 0 0 40px #f0f; }
+
+/* bottom right: events */
+.astro .ev { font-size: 23px; line-height: 33px; font-family: var(--narrow); font-stretch: condensed; }
+.astro.round .ev { position: absolute; left: 556px; top: 702px; }
+.astro .evhead { color: var(--accent); font-family: var(--narrow); font-stretch: condensed; font-size: 20px; letter-spacing: .04em; }
+.astro.round .evhead { position: absolute; left: 556px; top: 670px; width: 280px; line-height: 30px; white-space: nowrap; }
+.astro.col .evhead { font-size: 15px; margin-bottom: -10px; }
+.astro .ev .row { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; cursor: pointer; }
+.astro .ev .row:hover .t, .astro .ev .row:focus .t { text-decoration: underline; text-decoration-color: #3a4654; }
+.astro .ev .t { overflow: hidden; text-overflow: ellipsis; }
+.astro .ev .s { color: var(--dim); font-size: 19px; margin-left: 6px; }
+.astro .ev .c { margin-left: auto; color: var(--accent2); }
+.astro .ev .row.dim { color: var(--dim); }
+.astro .ev .row.dim .c { color: var(--faint); }
+.astro .ev .row.pink .t, .astro .ev .row.pink .c { color: var(--pink); text-shadow: 0 0 10px rgba(255, 95, 200, .6); }
+.astro .ev .row.shimmer .t, .astro .ev .row.shimmer .c {
+  background: linear-gradient(90deg, #f00, #f80, #ff0, #0f0, #0ff, #00f, #f0f, #f00, #f80, #ff0); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  animation: astro-rainbow .4s linear infinite; font-weight: 700; }
+.astro .ev .empty { color: var(--faint); font-size: 21px; }
+@keyframes astro-rainbow { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .astro .ev .row.shimmer .t, .astro .ev .row.shimmer .c, .astro .kpbar.high i { animation: none; } }
+
+/* sky darkness bar */
+.astro .skydark { cursor: pointer; font-family: var(--narrow); font-stretch: condensed; }
+.astro.round .skydark { position: absolute; left: 556px; top: 905px; width: 262px; }
+.astro .skydark .hd { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; height: 30px; }
+.astro .skydark .k { color: var(--dim); font-size: 19px; letter-spacing: .06em; text-transform: uppercase; }
+.astro .skydark .v { margin-left: auto; font-size: 23px; color: var(--text); }
+.astro .skydark .err { margin-left: auto; font-size: 19px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.astro .skydark .bar { position: relative; display: flex; height: 18px; margin-top: 4px; border: 1px solid #3a4654; border-radius: 4px; }
+.astro .skydark .bar i { flex: 1; }
+.astro .skydark .bar i.on { outline: 2px solid #fff; outline-offset: -1px; z-index: 1; }
+.astro .skydark .arrow { position: absolute; top: 20px; width: 0; height: 0; transform: translateX(-50%);
+  border: 8px solid transparent; border-bottom: 11px solid #ffd400; border-top: 0; }
+
+/* popups (round: inside the circle, as on the round screen) */
+.modal { z-index: 8; padding: 22px 28px; background: rgba(10, 14, 20, .97); border: 2px solid #3a4654; border-radius: 22px;
+  box-shadow: 0 0 40px #000; display: flex; flex-direction: column; gap: 10px; overflow: hidden; color: var(--text); }
+.modal[hidden] { display: none; }
+.astro.round .modal { position: absolute; left: 170px; top: 250px; width: 740px; height: 560px; }
+.modal .x { position: absolute; right: 12px; top: 10px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #3a4654;
+  background: #1b2430; color: var(--text); font-size: 40px; line-height: 56px; text-align: center; padding: 0; cursor: pointer; }
+.modal h2 { margin: 0 70px 0 0; font-size: 34px; line-height: 40px; font-weight: 700; }
+.modal .sub2 { color: var(--accent2); font-size: 23px; margin-top: -4px; }
+.modal .body { display: flex; gap: 18px; min-height: 0; flex: 1; }
+.modal .grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 23px; align-content: start;
+  font-family: var(--narrow); font-stretch: condensed; flex: 1; overflow-y: auto; }
+.modal .grid .k { color: var(--dim); }
+.modal .pic { width: 200px; height: 200px; object-fit: cover; border-radius: 12px; flex: none; background: #111; }
+.modal .desc { font-size: 20px; color: #aab6c4; line-height: 27px; max-height: 120px; overflow-y: auto; }
+.modal .vids { display: flex; flex-wrap: wrap; gap: 10px; }
+.modal .vids button, .modal .vids .btn { font-size: 22px; padding: 10px 18px; border-radius: 14px; background: #1b2430; color: var(--text);
+  border: 2px solid var(--accent2); max-width: 680px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  text-decoration: none; }
+.modal iframe { width: 684px; max-width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 12px; background: #000; }
+
+.astro.round .modal.sky { left: 120px; top: 190px; width: 840px; height: 700px; }
+.modal.sky { cursor: pointer; }
+.modal.sky .body { gap: 16px; }
+.modal.sky .col { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.modal.sky .col .grid { flex: none; font-size: 22px; }
+.modal.sky .col .hd { color: var(--dim); font-size: 18px; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+.modal.sky .darker { font-family: var(--narrow); font-stretch: condensed; font-size: 22px; line-height: 29px; overflow-y: auto; min-height: 0; flex: 1; }
+.modal.sky .darker div { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.modal.sky .grid .chip { display: inline-block; width: 22px; height: 16px; border: 1px solid #3a4654; border-radius: 3px;
+  margin-right: 8px; vertical-align: -1px; }
+.modal.sky .darker i { width: 22px; height: 16px; border: 1px solid #3a4654; border-radius: 3px; flex: none; }
+.modal.sky .darker .zn { width: 30px; color: var(--text); }
+.modal.sky .src { color: var(--dim); font-size: 16px; font-family: var(--narrow); font-stretch: condensed; }
+.modal.sky .src select { background: #1b2430; border: 1px solid #3a4654; border-radius: 6px; font-size: 16px; }
+.modal.sky .map { position: relative; width: 500px; height: 500px; flex: none; align-self: flex-start; }
+.modal.sky .map canvas, .modal.sky .map svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.modal.sky .map canvas { image-rendering: pixelated; border-radius: 50%; }
+.modal.sky .map text { font-family: var(--narrow); font-stretch: condensed; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+.modal.sky .map .n { font-size: 22px; fill: #e8eef5; text-anchor: middle; font-weight: 700; }
+.modal.sky .map .ring { font-size: 17px; fill: #c8d2de; }
+.modal.sky .map .lab { font-size: 19px; fill: #fff; }
+
+/* ------------------------------------------------------------ stacked layout (phones) */
+.astro.col { width: 100%; max-width: 640px; padding: 0 12px 8px; display: flex; flex-direction: column; gap: 14px; }
+#stage-wrap:has(.col) { width: 100%; display: flex; justify-content: center; }
+.astro.col .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 4px 16px; }
+.astro.col .phase-txt { grid-column: 1 / 3; grid-row: 3; text-align: center; font-size: 16px; }
+.astro.col .moonpic { grid-column: 1 / 3; grid-row: 1; justify-self: center; width: 150px; height: 150px; }
+.astro.col .rs.left { grid-column: 1; grid-row: 4; }
+.astro.col .rs.right { grid-column: 2; grid-row: 4; }
+.astro.col .rs { font-size: 16px; line-height: 24px; }
+.astro.col .rs.left { text-align: right; }
+.astro.col .rs .hd { font-size: 11px; line-height: 18px; }
+.astro.col .gauges.left { grid-column: 1; grid-row: 5; }
+.astro.col .gauges.right { grid-column: 2; grid-row: 5; }
+.astro.col .heads { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; position: relative; gap: 0;
+  flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 78px); margin-right: -6px; }   /* wrap clear of the Moon */
+.astro.col .heads .hi { width: 38px; height: 38px; padding: 6px; }            /* 26 px icon, 38 px to tap */
+.astro.col .heads .htip { top: 40px; left: auto; right: 0; transform: none; font-size: 14px; padding: 4px 8px; }
+.astro.col .gauges { margin-top: 10px; min-width: 0; }
+.astro.col .gauges .ghd { font-size: 13px; line-height: 17px; white-space: normal; }
+.astro.col .gauges .gw { font-size: 22px; line-height: 28px; }
+.astro.col .gauges .gbar { width: min(130px, 90%); height: 10px; gap: 2px; margin: 9px auto 11px; }
+.astro.col .gauges .gbar i { border-radius: 2px; }
+.astro.col .gauges .mk { border-width: 5px; }
+.astro.col .gauges .mk.up { top: 12px; border-bottom-width: 7px; }
+.astro.col .gauges .mk.dn { bottom: 12px; border-top-width: 7px; }
+.astro.col .gauges .gnote { font-size: 13px; line-height: 17px; white-space: normal; }
+body > .modal.merit ul { font-size: 16px; line-height: 23px; }
+body > .modal.merit .how { font-size: 14px; line-height: 19px; }
+.astro.col .plotbox { position: relative; }
+.astro.col .plot { width: 100%; height: auto; display: block; }
+.astro.col .tip { font-size: 14px; padding: 4px 8px; }
+.astro.col .nonight { font-size: 18px; }
+.astro.col .lower { display: flex; flex-direction: column; gap: 14px; }
+.astro.col .wx { font-size: 16px; line-height: 24px; white-space: normal; }
+.astro.col .wx .k { font-size: 12px; }
+.astro.col .wx .u, .astro.col .wx .when, .astro.col .wx .err { font-size: 12px; }
+.astro.col .wx .gap { width: 14px; }
+.astro.col .kpbar { width: 140px; height: 14px; }
+.astro.col .evcol { display: flex; flex-direction: column; gap: 12px; }
+.astro.col .ev { font-size: 16px; line-height: 30px; }
+.astro.col .ev .row { border-bottom: 1px solid #10161e; min-height: 34px; align-items: center; }
+.astro.col .ev .s { font-size: 13px; }
+.astro.col .skydark .k { font-size: 12px; }
+.astro.col .skydark .v { font-size: 16px; }
+.astro.col .skydark .bar { height: 16px; }
+body > .modal { position: fixed; inset: 0; border-radius: 0; border: 0; padding: 16px 16px 24px; overflow-y: auto; gap: 8px; }
+body > .modal .x { width: 48px; height: 48px; font-size: 30px; line-height: 42px; }
+body > .modal h2 { font-size: 22px; line-height: 28px; margin-right: 56px; }
+body > .modal .sub2 { font-size: 15px; }
+body > .modal .body { flex-direction: column; flex: none; }
+body > .modal .grid { font-size: 16px; overflow: visible; }
+body > .modal .pic { width: 100%; height: auto; max-height: 240px; }
+body > .modal .desc { font-size: 15px; line-height: 21px; max-height: none; }
+body > .modal .vids button, body > .modal .vids .btn { font-size: 15px; max-width: 100%; }
+body > .modal.sky .col .grid { font-size: 16px; }
+body > .modal.sky .darker { font-size: 16px; line-height: 24px; }
+body > .modal.sky .map { width: min(500px, 100%); height: auto; aspect-ratio: 1; }
+/* no forecast for the night: scored as if clear, so the markers go gray (astronomy only) and the words get "?" */
+.astro .gauges .gbar.unk .mk.up { border-bottom-color: #5b6573; }
+.astro .gauges .gbar.unk .mk.dn { border-top-color: #5b6573; }
+#install-btn { margin-left: 14px; background: none; border: 1px solid var(--accent2); border-radius: 12px; padding: 1px 10px;
+  color: var(--accent2); cursor: pointer; font-size: 13px; }
+/* night colors: everything to gray, then only the red channel kept (a red, dim screen keeps dark-adapted eyes) */
+html.night { background: #000; }
+html.night body { filter: grayscale(1) contrast(1.15); }
+html.night::after { content: ""; position: fixed; inset: 0; background: #ff1a00; mix-blend-mode: multiply;
+  pointer-events: none; z-index: 2147483647; }
+/* the night chart's meteors (drawPlotFx animates them) */
+.astro .meteor { stroke: #fff; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 3px #bfe3ff); }
+@media (prefers-reduced-motion: reduce) { .astro .meteor { display: none; } }

@@ -1,0 +1,12 @@
+// Cloudflare Workers config for Tonight's Sky: the Worker (worker/index.js) serves the files in site/ and adds
+// api/where and api/comets. Deploy from this folder with:  npx wrangler deploy
+{
+  "name": "tonights-sky",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": false }
+}

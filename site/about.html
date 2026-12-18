@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Nightly Skywatching Forecast</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tonight's Sky">
+<link rel="stylesheet" href="css/astro.css">
+<style>
+  body { display: block; max-width: 760px; margin: 0 auto; padding: 16px; line-height: 1.5; }
+  h1 { font-size: 26px; } h2 { font-size: 19px; margin-top: 28px; color: var(--accent); }
+  p, li { color: #c8d2de; } dt { color: var(--text); margin-top: 10px; } dd { margin: 2px 0 0 16px; color: #aab6c4; }
+  .zones { display: grid; grid-template-columns: auto auto 1fr 1fr; gap: 2px 14px; font-size: 14px; }
+  .zones i { display: inline-block; width: 26px; height: 14px; border: 1px solid #3a4654; vertical-align: -2px; }
+  code { color: var(--accent2); }
+</style>
+</head>
+<body>
+<p><a href="./">← Back to the sky</a></p>
+<h1><span style="color:var(--accent);letter-spacing:.08em">UNCLEMOKE.COM</span>: Nightly Skywatching Forecast</h1>
+<p class="byline"><i>This is a hobby vibe-coding project made by <a href="https://mdk.caltech.edu">Michael Kelzenberg</a>, who <span class="gasp">*gasp*</span> manually wrote this (and only this) paragraph.  I am a scientist by day, but I enjoy stargazing and astrophotography by night, and I sometimes volunteer as a night photography instructor at parks and events.  This app quickly pulls together some key details to help determine if it's a good night for stargazing or photography, tailored somewhat specifically to my interests, it should be generally useful to anyone looking for clear dark skies with interesting stuff to see or photograph.  This is free for anyone to use -- no agenda, no upsell, no ads, and I don't want your freakin' data.  You won't find it in the app store, but you can <a href="#offline">install an offline copy</a> of this page as an 'app' on your desktop or home screen if you want -- and Android users can <a href="#app">sideload it as an APK</a> to add real-time notifications of spectacular dusk rocket launches, naked-eye auroras, etc.  Now get out there and enjoy the night sky!</i></p>
+<p>What's up tonight from where you are: the Moon and its rise and set, the Sun, a sunset-to-sunrise chart of the Moon,
+the Milky Way's core and winter arm, the bright planets, the night's weather and aerosols, the chance of an aurora, and coming
+events: eclipses, meteor showers, nearby rocket launches, ISS passes and fresh Starlink trains. Plus how dark the sky is
+where you stand, and where the nearest darker skies are.</p>
+
+<h2>Using it</h2>
+<ul>
+  <li><b>Where:</b> the page asks your device for its location. If you say no, it guesses from your internet connection
+    (when the site runs on Cloudflare), else it starts at Griffith Observatory. Tap the place to search, type a
+    latitude / longitude, or pick a spot on a map.</li>
+  <li><b>When:</b> “Now” follows the clock. Pick any date and time (in the place's own time zone), or step a day at a
+    time with ‹ ›. Forecasts only reach a few days ahead; the astronomy works for any date from about 1900 to 2100.</li>
+  <li><b>The chart:</b> sunset on the left, sunrise on the right. A white line where a body is up, ▲ at its highest,
+    a half-disc where it rises or sets. Dashed lines: the Sun 9° down; solid: 18° down (fully dark). The background
+    lightens to grey while the Moon is up. The core's line turns red while it's fully dark and the Moon is out of the
+    way; the Arm's (the winter Milky Way, toward Taurus and Auriga) turns orange the same way once it's 20° up. ("Out of the way" means fainter than 3.6% of a full Moon, about 30% lit.)
+    A short orange stretch on the Moon's row marks a thin crescent low in a dark sky, in the half hour after it rises or
+    before it sets, when it earns at least half of its full value in the Photography score below. A name is greyed out if that body never gets 10° up in the dark. Tap a row for its direction and height.</li>
+  <li><b>Events:</b> tap one for details, and for a timed event still ahead, <b>Add to calendar</b>: a calendar file
+    with a reminder 20 minutes before (iPhone, Mac, Outlook and most Android calendars), or Google Calendar's own page.
+    Our server builds the file from the event's name and time and keeps nothing. Pink: happening soon or tonight; rainbow: happening now. Launches are listed
+    from US launch sites within about 1200 km (750 mi). Launches, ISS passes, Starlink trains and comets are only listed
+    from now to 10 days ahead; for other dates the list shows just eclipses and meteor showers.</li>
+  <li><b>Sky darkness:</b> tap the bar for the 100-mile map and the nearest darker skies.</li>
+  <li><b>Prospects and heads-up icons</b>: tap a prospect for what drives it; tap an
+    icon for its numbers. More <a href="#prospects">below</a>.</li>
+</ul>
+
+<h2 id="offline">Offline app</h2>
+<p>This page can live on your phone or computer and work with no signal: the Sun, Moon, planets, Milky Way, eclipses,
+  meteor showers and the sky-darkness map are all worked out on your device. No app store and no account.</p>
+<ul>
+  <li><b>iPhone / iPad:</b> open the page in Safari, tap Share, then <i>Add to Home Screen</i>.</li>
+  <li><b>Android / Chrome / Edge:</b> tap <i>Install app</i> at the top of the page, or <i>Install app</i> / <i>Add to Home screen</i> in the browser's menu. No button? It's probably installed already (look for <i>Open in app</i> in the menu).</li>
+</ul>
+<p>It keeps a copy of itself (about 11 MB) and refreshes it whenever you open it with a connection. The weather, Kp,
+  launches and passes need the internet: open it once with signal before you leave, and it keeps the last forecast,
+  marked with the clock cloud icon once it's over 3 hours old. Place search needs a connection; your GPS doesn't.</p>
+
+<h2 id="app">Android app with alerts</h2>
+<p>There's also an Android app: the same page, plus <b>notifications for rare sights</b>: twilight rocket launches (the
+  "jellyfish") and other night launches, bright high ISS passes, Starlink trains, and aurora when the Kp reaches photographic or
+  naked-eye thresholds for your geomagnetic latitude. Pick each for an <i>evening digest</i> (an hour before sunset, listing the night's sights) and/or a
+  <i>moment-of</i> alert just before the sight itself. Your phone works them out itself every half hour or so, from the same
+  sources as this page; there's no server and no account, and your position stays on the phone. Its home-screen icon
+  shows tonight's Moon phase. It installs next to the home-screen app above.</p>
+<p id="apk-get" hidden><a id="apk-link" href="download/tonights-sky-app.apk" download>Download the app (APK, <span id="apk-size">about 18 MB</span>)</a>.
+  It isn't in the Play Store: Android asks you to allow installs from your browser the first time. Then open
+  <i>🔔 Notifications</i> near the top of the page in the app.</p>
+<p id="apk-none" style="color:var(--dim)">Not available for download yet.</p>
+<p id="apk-inapp" hidden>You're in the app. Alerts are set up under <i>🔔 Notifications</i> near the top of the main page.</p>
+<p>For the alerts to arrive on time, the app needs notifications, location "Allow all the time" (or a fixed place),
+  and its battery use not optimized; the Notifications panel checks each and takes you to the right setting. Phones with
+  MediaTek's <i>DuraSpeed</i> (Ulefone and others) stop background apps that aren't on its list: switch the app on there.</p>
+
+<h2>Your privacy</h2>
+<p>Everything is worked out in your browser. Your position is sent to the forecast services (the US National Weather
+Service, and Open-Meteo outside the US) rounded to about 1 km, and nowhere else. Place search goes to Open-Meteo; the
+map picker loads OpenStreetMap tiles. The page keeps a few things in your browser's local storage (cached forecasts,
+orbits, listed passes) and sets no cookies. No analytics.</p>
+
+<h2>How good is it</h2>
+<p>Rise and set times are good to about a minute (Meeus' formulas for the Sun and Moon, JPL's approximate planet
+elements, checked against the US Naval Observatory, JPL Horizons and NASA's eclipse tables). Eclipse times about a
+minute. ISS passes to seconds while CelesTrak's orbit data is fresh. Starlink trains are a best guess, especially
+before SpaceX publishes their orbits. Comet brightness predictions are notoriously optimistic.</p>
+
+<h2 id="prospects">Prospects: how the scores work</h2>
+<p>Two rough scores for the night, from the same forecasts as the rest of the page. Both are frankly opinionated: the
+weights reflect the author's own taste in night-sky photography and skywatching (a Milky Way photographer and teacher
+who likes the dark early hours, chases the core, and will drive a long way for a rocket launch at dusk), so treat them as
+one person's rule of thumb, not an objective rating.</p>
+<ul>
+  <li><b>Photography</b> adds up, hour by hour, what's worth pointing a camera at: mostly the Milky Way's core, some for
+    its fainter winter arm, a little for Jupiter, Saturn and a thin crescent Moon, and an aurora if one is likely from
+    here (weighted by how rare that is at this latitude). Each is counted by how dark the sky is where that target is,
+    with moonlight, twilight, city light and haze all eating into it, and then by the weather: cloud, haze or smoke,
+    damp air, fog or rain, and wind (air near its dew point costs a lot on mild, humid nights but little on freezing
+    ones, which hold too little water to haze the sky; there it becomes a frost-on-lenses warning instead). The first few hours of darkness count double, since that's when most people are out.
+    The result is an average per dark hour (Meh, Okay, Fun or Amazing), plus the best single hour and when it is.</li>
+  <li><b>Events/Sights</b> is about the eye, not the camera: points for one-off things worth stepping outside for,
+    each reduced by cloud, haze, fog or rain at the time. Roughly in order of weight: a total lunar eclipse, a likely
+    naked-eye aurora, a rocket launch at dusk when the plume lights up in sunlight (less for a distant or night launch),
+    a Starlink train or ISS pass, a meteor shower near its peak, a bright comet, and small bonuses for Jupiter and
+    Saturn before midnight and the Milky Way's core in a dark sky. Normal, Noteworthy or Exceptional.</li>
+  <li><b>Heads-up icons</b>, for the rest of the night: an umbrella for rain or snow beyond a trace, wavy lines for
+    fog in the forecast, a gust for wind of 25 mph or more, smoke for heavy smoke or dust, a hat if it will feel colder
+    than 48°F with the wind chill, a snowflake below 30°F. A cloud with a question mark means there's no weather
+    forecast for that night (not loaded yet, offline, or more than about 3½ days out): the prospects are then scored
+    as if the sky were clear, with a "?" after the words and the best time, and gray markers. A cloud with a clock means
+    the forecast is more than 3 hours old (you're probably offline): "?" marks again, but the markers keep their color.</li>
+</ul>
+
+<h2 id="dark">Sky darkness</h2>
+<p>The zones are the artificial (man-made) brightness of the sky straight up, on D. Lorenz's scale: zone 0 is
+untouched; each whole zone is three times brighter than the last; at the 3b/4a boundary man-made light equals the
+natural sky. They describe the zenith only, so they are not Bortle classes. The map shows the atlas pixels about half a
+mile across. Water is left out of the search for darker skies.</p>
+<div class="zones" id="zones"></div>
+
+<h2>Sources and credits</h2>
+<dl>
+  <dt>World Atlas of Artificial Night Sky Brightness (2016)</dt>
+  <dd>Falchi, F.; Cinzano, P.; Duriscoe, D.; Kyba, C. C. M.; Elvidge, C. D.; Baugh, K.; Portnov, B.; Rybnikova, N. A.;
+    Furgoni, R. (2016): Supplement to: The New World Atlas of Artificial Night Sky Brightness. GFZ Data Services,
+    <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">doi:10.5880/GFZ.1.4.2016.001</a>. And: Falchi et al., The new
+    world atlas of artificial night sky brightness, Science Advances 2(6), e1600377 (2016),
+    <a href="https://doi.org/10.1126/sciadv.1600377">doi:10.1126/sciadv.1600377</a>. Licence
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Changed for this page: binned into
+    zones, resampled to 5° tiles, water masked. From 2014 satellite data, so newer lighting (and LED changes) isn't in it.</dd>
+  <dt>Natural Earth II</dt><dd>Water areas for the darkness map. Public domain, naturalearthdata.com.</dd>
+  <dt>Moon picture</dt><dd>NASA's CGI Moon Kit, from Lunar Reconnaissance Orbiter LROC WAC data (NASA Scientific
+    Visualization Studio, svs.gsfc.nasa.gov/4720). Public domain.</dd>
+  <dt>Weather</dt><dd>US: <a href="https://www.weather.gov/">National Weather Service</a> gridpoint forecasts (public domain).
+    Elsewhere: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</dd>
+  <dt>Aerosols</dt><dd><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo air quality</a>, from the
+    Copernicus Atmosphere Monitoring Service (CAMS). Contains modified Copernicus Atmosphere Monitoring Service information.</dd>
+  <dt>Kp index</dt><dd><a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (public domain).</dd>
+  <dt>Launches</dt><dd><a href="https://thespacedevs.com/llapi">Launch Library 2</a> by The Space Devs (free tier).</dd>
+  <dt>ISS and Starlink orbits</dt><dd><a href="https://celestrak.org/">CelesTrak</a> (Dr T. S. Kelso), including SpaceX's
+    own Starlink ephemerides.</dd>
+  <dt>Comets</dt><dd><a href="https://ssd.jpl.nasa.gov/tools/sbdb_query.html">JPL Small-Body Database</a> (NASA/JPL-Caltech).</dd>
+  <dt>Place search and time zones</dt><dd><a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo geocoding</a>
+    (CC BY 4.0, from GeoNames). Map picker: <a href="https://leafletjs.com/">Leaflet</a> with
+    <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.</dd>
+  <dt>Formulas</dt><dd>J. Meeus, Astronomical Algorithms (2nd ed.); E. M. Standish, Keplerian Elements for Approximate
+    Positions of the Major Planets (JPL); D. Vallado et al., Revisiting Spacetrack Report #3 (SGP4).</dd>
+</dl>
+<p style="margin-top:28px;color:var(--dim)">A personal hobby page; no warranty. Not for navigation or safety.</p>
+<script type="module">
+  // the Android app's download: offered on Android only, and only once the APK is on the site
+  const inApp = !!window.Capacitor?.isNativePlatform?.();
+  if (inApp) { document.getElementById("apk-inapp").hidden = false; document.getElementById("apk-none").hidden = true; }
+  else if (/Android/i.test(navigator.userAgent)) {
+    fetch("download/tonights-sky-app.apk", { method: "HEAD" }).then((r) => {
+      if (!r.ok) return;
+      const n = +r.headers.get("content-length");
+      if (n) document.getElementById("apk-size").textContent = `${(n / 1048576).toFixed(0)} MB`;
+      document.getElementById("apk-get").hidden = false;
+      document.getElementById("apk-none").hidden = true;
+    }).catch(() => {});
+  } else document.getElementById("apk-none").textContent = "On an Android phone, this page offers the download here.";
+</script>
+<script type="module">
+  fetch("dark/manifest.json").then((r) => r.json()).then((m) => {
+    const box = document.getElementById("zones");
+    box.innerHTML = "<b>zone</b><b></b><b>sky, mag/arcsec²</b><b>man-made ÷ natural</b>";
+    for (const z of m.zones) {
+      const mag = z.mag[0] == null ? `< ${z.mag[1]}` : `${z.mag[0]}–${z.mag[1]}`;
+      const lpi = z.lpi[1] == null ? `> ${z.lpi[0]}` : `${z.lpi[0]}–${z.lpi[1]}`;
+      box.insertAdjacentHTML("beforeend", `<span>${z.name}</span><span><i style="background:rgb(${z.rgb})"></i></span><span>${mag}</span><span>${lpi}</span>`);
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>

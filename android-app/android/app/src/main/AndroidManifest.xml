@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:name=".SkyApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!-- No launcher entry of its own: the aliases below are the home-screen icons (MoonIcon.java enables one) -->
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+            <!-- a tapped alert (the background runner's notifications send this action) -->
+            <intent-filter>
+                <action android:name=".NOTIFICATION_CLICKED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The fixed icon, then the Moon at 30 steps of its cycle (00 new, 15 full) -->
+        <activity-alias
+            android:name=".Launcher"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon00"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_00"
+            android:roundIcon="@mipmap/ic_moon_00"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon01"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_01"
+            android:roundIcon="@mipmap/ic_moon_01"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon02"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_02"
+            android:roundIcon="@mipmap/ic_moon_02"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon03"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_03"
+            android:roundIcon="@mipmap/ic_moon_03"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon04"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_04"
+            android:roundIcon="@mipmap/ic_moon_04"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon05"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_05"
+            android:roundIcon="@mipmap/ic_moon_05"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon06"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_06"
+            android:roundIcon="@mipmap/ic_moon_06"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon07"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_07"
+            android:roundIcon="@mipmap/ic_moon_07"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon08"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_08"
+            android:roundIcon="@mipmap/ic_moon_08"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon09"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_09"
+            android:roundIcon="@mipmap/ic_moon_09"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon10"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_10"
+            android:roundIcon="@mipmap/ic_moon_10"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon11"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_11"
+            android:roundIcon="@mipmap/ic_moon_11"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon12"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_12"
+            android:roundIcon="@mipmap/ic_moon_12"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon13"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_13"
+            android:roundIcon="@mipmap/ic_moon_13"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon14"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_14"
+            android:roundIcon="@mipmap/ic_moon_14"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon15"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_15"
+            android:roundIcon="@mipmap/ic_moon_15"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon16"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_16"
+            android:roundIcon="@mipmap/ic_moon_16"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon17"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_17"
+            android:roundIcon="@mipmap/ic_moon_17"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon18"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_18"
+            android:roundIcon="@mipmap/ic_moon_18"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon19"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_19"
+            android:roundIcon="@mipmap/ic_moon_19"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon20"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_20"
+            android:roundIcon="@mipmap/ic_moon_20"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon21"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_21"
+            android:roundIcon="@mipmap/ic_moon_21"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon22"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_22"
+            android:roundIcon="@mipmap/ic_moon_22"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon23"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_23"
+            android:roundIcon="@mipmap/ic_moon_23"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon24"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_24"
+            android:roundIcon="@mipmap/ic_moon_24"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon25"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_25"
+            android:roundIcon="@mipmap/ic_moon_25"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon26"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_26"
+            android:roundIcon="@mipmap/ic_moon_26"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon27"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_27"
+            android:roundIcon="@mipmap/ic_moon_27"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon28"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_28"
+            android:roundIcon="@mipmap/ic_moon_28"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Moon29"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_moon_29"
+            android:roundIcon="@mipmap/ic_moon_29"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- to see whether MediaTek's DuraSpeed is on this phone (Android 11+ hides other apps otherwise) -->
+    <queries>
+        <package android:name="com.mediatek.duraspeed" />
+    </queries>
+
+    <!-- Permissions. The background runner adds notifications, location (incl. background) and network state. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- exact alert times: Android 13+ grants USE_EXACT_ALARM at install (fine outside the Play Store);
+         12 and 12L use SCHEDULE_EXACT_ALARM, which they grant at install too -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"
+        tools:replace="android:maxSdkVersion" tools:node="replace" />
+    <!-- the "Don't optimize battery" question -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+</manifest>

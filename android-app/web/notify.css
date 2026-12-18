@@ -1,0 +1,48 @@
+/* Tonight's Sky App only: the Notifications panel (notify.js), styled like the page's location dialog */
+#app-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; }
+#notify-btn, #update-btn { background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 6px 12px;
+  font-size: 14px; cursor: pointer; }
+#notify-btn { border-color: var(--accent2); font-weight: 600; }
+#update-btn { color: var(--dim); }
+#update-btn.ready { background: var(--accent2); border-color: var(--accent2); color: #000; font-weight: 600; }
+#notifydlg { background: var(--panel); color: var(--text); border: 1px solid #3a4654; border-radius: 16px; width: min(560px, 94vw);
+  max-height: 88vh; overflow-y: auto; padding: 16px 18px; font-size: 15px; }
+#notifydlg::backdrop { background: rgba(0, 0, 0, .7); }
+#notifydlg h2 { margin: 0 0 8px; font-size: 20px; }
+#notifydlg h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+#notifydlg .close { position: absolute; right: 12px; top: 10px; }
+#notifydlg button { background: #1b2430; border: 1px solid #3a4654; border-radius: 10px; padding: 9px 13px; cursor: pointer; color: var(--text); }
+#notifydlg button.primary { border-color: var(--accent); }
+#notifydlg button.small { padding: 6px 10px; font-size: 13px; margin: 4px 0 0 26px; }
+#notifydlg select { background: #000; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; }
+#notifydlg .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+#notifydlg .dim { color: var(--dim); }
+#notifydlg .small { font-size: 12px; }
+#notifydlg .bad { color: #e08080; }
+#notifydlg a { color: var(--accent); }
+#notifydlg .nrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+#notifydlg .nrow .mk { width: 18px; text-align: center; font-weight: 700; }
+#notifydlg .nrow.ok .mk { color: #5bbf7a; }
+#notifydlg .nrow.bad .mk { color: #e08080; }
+#notifydlg .nrow.warn .mk { color: var(--accent); }
+#notifydlg .nrow .tx { flex: 1; }
+#notifydlg .nrow button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+#notifydlg .nopt { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+#notifydlg .nopt input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+#notifydlg .gdesc { margin: 0 0 6px; font-size: 14px; color: var(--dim); }
+#notifydlg .gdesc select { font-size: 14px; }
+#notifydlg .nkind { display: flex; gap: 8px; padding: 4px 0; border-top: 1px solid rgba(127, 127, 127, .15); }
+#notifydlg .nkind .kn { flex: 0 0 96px; font-weight: 600; padding-top: 6px; }
+#notifydlg .nkind .kb { flex: 1; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
+#notifydlg .nchip { display: flex; gap: 6px; align-items: flex-start; padding: 5px 0; }
+#notifydlg .nchip input { margin-top: 2px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+#notifydlg .nchip.insane { color: var(--bad); }
+#notifydlg .nchip.insane input { accent-color: var(--bad); }
+#notifydlg .nkind .insanew { flex-basis: 100%; color: var(--bad); }
+#notifydlg .sub2.flat { margin-left: 0; }
+#notifydlg .insanew { display: block; font-size: 13px; }
+#notifydlg .nopt.master { font-size: 16px; padding-top: 10px; }
+#notifydlg .sub2 { margin: 0 0 4px 26px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--dim); }
+#notifydlg .nlist { padding-left: 18px; margin: 4px 0; }
+#notifydlg .nlist li { margin: 4px 0; }
+#notifydlg details { margin-top: 6px; }

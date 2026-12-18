@@ -1,0 +1,10 @@
+node_modules/
+www/
+dist/
+*.log
+# release signing: never in git (README "Release APK")
+android/keystore.properties
+*.jks
+*.keystore
+# this machine's build defaults (build.ps1)
+build.local.ps1

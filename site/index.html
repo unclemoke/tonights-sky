@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightly Skywatching Forecast · UNCLEMOKE.COM</title>
+<meta name="description" content="Tonight's Moon, planets, twilight, weather, aurora chances, launches, ISS passes and sky darkness for any place and date.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e3d9b8'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28a9 14 0 0 0 0-28z' fill='%23111'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tonight's Sky">
+<link rel="stylesheet" href="css/astro.css">
+</head>
+<body>
+<header id="intro">
+  <div class="titlerow">
+    <h1><span class="site">UNCLEMOKE.COM</span><span class="colon">:</span> <span class="what">Nightly Skywatching Forecast</span></h1>
+    <span class="introlinks"><button id="intro-btn" type="button" aria-expanded="false" aria-controls="intro-more">What's on the page <span class="caret">▾</span></button>
+      <a id="install-link" href="about.html#offline" hidden>Install as app</a></span>
+    <button id="install-btn" type="button" hidden title="Keep it on this device: works offline, no app store">Install app</button>
+  </div>
+  <p class="lead">A nightly cheat-sheet for casual stargazers and astrophotographers, with upcoming rocket launches and
+    noteworthy flyovers.</p>
+  <div id="intro-more" hidden>
+    <div class="cols">
+      <div><h3>The display</h3>
+        <ul>
+          <li><b>The Moon</b> as it looks tonight, how much of it is lit, and when the Moon and the Sun rise and set, with the direction of each.</li>
+          <li><b>Heads-up icons</b> above the Moon for the rest of the night: rain or snow, fog, gusty wind, smoke or dust,
+            and a hat if it will feel colder than 48°F with the wind chill (a snowflake below 30°F). A cloud with "?" means
+            no forecast (scored as if clear); a cloud with a clock, a forecast over 3 hours old. Tap one for numbers.</li>
+          <li><b>The night chart</b>, sunset to sunrise: when the Moon, the Milky Way's core and winter arm, Venus, Mars, Jupiter and Saturn are up, twilight, and when moonlight washes out the sky.</li>
+          <li><b>Astrophotography:</b> the galactic core's line on the chart turns red during the ideal hours for Milky Way
+            photography (fully dark, Moon out of the way); the winter arm's turns orange once it's also 20° up, but make sure to check the…</li>
+          <li><b>Weather</b> for the night: cloud, chance of rain, wind, the low and the dew point, plus haze and smoke (the next week only).</li>
+          <li><b>Aurora</b>: the Kp forecast and the chance of seeing one from here (the next 3 days only).</li>
+          <li><b>Sky darkness</b>: how light-polluted the sky is where you are, and the nearest darker skies.</li>
+          <li><b>Night colors</b>: red and dim, to keep your night vision. <i>Night: Auto</i> (by the place you've picked)
+            switches them on once the Sun is 6° down there; tap it for always on or off.</li>
+          <li><b>Works offline</b> as an app on your phone: iPhone, Share &rarr; Add to Home Screen; Android, Install app. <a href="about.html#offline">More</a>.</li>
+        </ul></div>
+      <div><h3>Events listed</h3>
+        <ul>
+          <li><b>Eclipses</b> of the Sun and Moon, with how much you'll see from here.</li>
+          <li><b>Meteor showers</b> around their peaks.</li>
+          <li><b>Rocket launches</b> from US launch sites within about 750 miles, with the direction to look and the webcast.</li>
+          <li><b>ISS passes</b> high enough and bright enough to see.</li>
+          <li><b>Starlink trains</b>: the string of new satellites in the days after a launch.</li>
+          <li><b>Comets</b> predicted to be bright enough for binoculars.</li>
+          <li>Tap one for details; a launch, pass or train still ahead has <b>Add to calendar</b>, with a reminder 20 minutes before.</li>
+        </ul>
+        <h3>Prospects</h3>
+        <p class="pp">Based on forecasts for weather (clouds, rain, fog, etc.) and geomagnetic activity, we predict favorability of this location for (past the forecast's end, about 3½ days out, as if the sky were clear, marked "?"):</p>
+        <ul>
+          <li><b>Astrophotography,</b> predicting dark clear-sky views of the galactic core or winter arm, or rare aurora
+            views, presented as an average score for the night or what remains of it, plus the peak score and time for the
+            most favorable predicted hour.</li>
+          <li><b>Events/Sights,</b> predicting favorability of this location for viewing rare or interesting night-sky
+            phenomena including rocket launches, spacecraft flyovers, and naked-eye auroras and comets.</li>
+        </ul></div>
+    </div>
+    <p>Tap anything for details. More in <a href="about.html">About, sources &amp; credits</a>.</p>
+    <p class="madeby">This site was built by Claude Opus 5.5, Anthropic's AI model, working largely on its own under the direction of Uncle Moke.</p>
+  </div>
+</header>
+<header id="bar">
+  <div class="grp">
+    <span class="lbl">Where</span>
+    <button id="place-btn" type="button" aria-label="Change location"><span id="place">…</span><span id="place-sub" class="sub"></span></button>
+    <button id="night-btn" class="tbtn" type="button" title="Night colors (red, dim) for use in the dark: Auto switches with the Sun where you are">Night: Auto</button>
+  </div>
+  <div class="grp">
+    <span class="lbl">When</span>
+    <div class="timebox"><span id="when">Now</span><span id="when-sub" class="sub"></span></div>
+    <button id="prev-btn" class="tbtn" type="button" aria-label="One day earlier">‹</button>
+    <button id="next-btn" class="tbtn" type="button" aria-label="One day later">›</button>
+    <input id="dt" type="datetime-local" aria-label="Pick a date and time (at that place)">
+    <button id="now-btn" class="tbtn" type="button">Now</button>
+  </div>
+</header>
+
+<main id="stage-wrap"><div id="stage" class="astro"></div></main>
+
+<footer>
+  <span id="status"></span>
+  <span><a href="about.html">About, sources &amp; credits</a></span>
+</footer>
+
+<dialog id="locdlg">
+  <button id="loc-close" class="close" type="button" aria-label="Close">×</button>
+  <h2>Where are you looking from?</h2>
+  <div class="row2"><button id="loc-device" class="primary" type="button">📍 Use my location</button>
+    <button id="loc-map" type="button">Pick on a map</button></div>
+  <form id="locform" class="row2"><input id="locq" type="search" placeholder="Town, observatory, park…" autocomplete="off">
+    <button type="submit">Search</button></form>
+  <div id="locres"></div>
+  <div id="locmapbox" hidden></div>
+  <form id="llform" class="row2"><input id="loclat" inputmode="decimal" placeholder="Latitude, e.g. 34.12" aria-label="Latitude">
+    <input id="loclon" inputmode="decimal" placeholder="Longitude, e.g. -118.30 (west −)" aria-label="Longitude">
+    <button id="loc-use" type="submit" aria-label="Use this spot">Use 📍</button></form>
+  <div id="locmsg" role="status"></div>
+  <div class="note">Your position stays in this browser, except for the weather: it goes to the US National Weather Service
+    and Open-Meteo rounded to about 1 km. Place search uses Open-Meteo; the map uses OpenStreetMap.</div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

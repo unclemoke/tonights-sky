@@ -1,0 +1,12 @@
+# build output and downloads, never in git
+tonights-sky.zip
+site/dark/*/
+site/download/
+data/raw/
+__pycache__/
+.wrangler/
+node_modules/
+# signing keys (android-app/.gitignore has these too)
+*.jks
+*.keystore
+keystore.properties
