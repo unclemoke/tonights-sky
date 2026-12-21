@@ -138,12 +138,23 @@ async function nwsGrid(lat, lon) {
 }
 
 async function openMeteoHourly(lat, lon) {
-  const vars = "temperature_2m,dew_point_2m,cloud_cover,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code";
-  return cached(`om3:${r2(lat)},${r2(lon)}`, 1800, async () => {
+  const vars = "temperature_2m,dew_point_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,"
+    + "precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code";
+  return cached(`om4:${r2(lat)},${r2(lon)}`, 1800, async () => {
     const d = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r2(lat)}&longitude=${r2(lon)}&hourly=${vars}`
       + "&timezone=GMT&forecast_days=8&wind_speed_unit=kmh");
     return d.hourly;
   });
+}
+
+/** Open-Meteo's cloud layers {t[], lo[], mid[], hi[]} (% of the sky; high = cirrus level, above about 8 km), or null
+ *  when it can't be had. NWS gives only the total, so in the US this is a second request, used for the high cloud. */
+async function cloudLayers(lat, lon) {
+  try {
+    const h = await openMeteoHourly(lat, lon);
+    if (!h.cloud_cover_high) return null;
+    return { t: h.time.map((s) => parseIso(s + ":00Z")), lo: h.cloud_cover_low, mid: h.cloud_cover_mid, hi: h.cloud_cover_high };
+  } catch { return null; }
 }
 
 const cloudCode = (c) => (c < 6 ? "CLR" : c < 25 ? "FEW" : c < 50 ? "SCT" : c < 88 ? "BKN" : "OVC");
@@ -198,6 +209,14 @@ export async function weather(lat, lon, now, night) {
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const sky = inWin("skyCover", w0h, w1h);
   if (sky.length) { res.cloud_pct = avg(sky); res.cloud_code = cloudCode(res.cloud_pct); }
+  const L = await cloudLayers(lat, lon);
+  if (L) {
+    const at = L.t.map((t, i) => (w0h <= t && t < w1h ? i : -1)).filter((i) => i >= 0 && L.hi[i] != null);
+    if (at.length) {
+      res.high_pct = avg(at.map((i) => L.hi[i]));
+      res.lowmid_pct = avg(at.map((i) => Math.max(L.lo[i] ?? 0, L.mid[i] ?? 0)));
+    }
+  }
   const pop = inWin("probabilityOfPrecipitation", w0h, w1h);
   if (pop.length) res.pop = Math.max(...pop);
   const ws = inWin("windSpeed", w0h, w1h);
@@ -208,7 +227,8 @@ export async function weather(lat, lon, now, night) {
   return res;
 }
 
-/** Hourly forecast for the prospects and the merit lab: {src, t[], cloud[] %, temp[] C, dew[] C, pop[] %, wind[] km/h,
+/** Hourly forecast for the prospects and the merit lab: {src, t[], cloud[] %, hi[] % and lomid[] % (Open-Meteo's high
+ *  cloud and the larger of its low and mid; null when unknown), temp[] C, dew[] C, pop[] %, wind[] km/h,
  *  gust[] km/h, fog[] (0 none, 1 patchy / isolated, 2 areas or more), qpf[] mm in that hour, ptype[] ("rain", "showers",
  *  "drizzle", "snow", "freezing rain", "thunderstorms" or null)}. NWS in the US, else Open-Meteo. */
 export async function forecastSeries(lat, lon) {
@@ -244,13 +264,17 @@ export async function forecastSeries(lat, lon) {
     }
     const t = [...maps.temp.keys()].sort((a, b) => a - b);
     const col = (m) => t.map((x) => (m.has(x) ? m.get(x) : null));
+    const L = await cloudLayers(lat, lon), hi = new Map(), lomid = new Map();
+    if (L) L.t.forEach((x, i) => { hi.set(x, L.hi[i]); lomid.set(x, Math.max(L.lo[i] ?? 0, L.mid[i] ?? 0)); });
     return { src: `NWS ${g._office}`, fetched: g._t, t, temp: col(maps.temp), dew: col(maps.dew), cloud: col(maps.cloud),
+      hi: col(hi), lomid: col(lomid),
       pop: col(maps.pop), wind: col(maps.wind), gust: col(maps.gust), fog: t.map((x) => fog.get(x) ?? 0),
       qpf: t.map((x) => qpf.get(x) ?? 0), ptype: t.map((x) => ptype.get(x) ?? null) };
   } catch {
     const h = await openMeteoHourly(lat, lon);
     const t = h.time.map((s) => parseIso(s + ":00Z"));
-    return { src: "Open-Meteo", fetched: load(`om3:${r2(lat)},${r2(lon)}`)?.t ?? null, t, temp: h.temperature_2m, dew: h.dew_point_2m, cloud: h.cloud_cover,
+    return { src: "Open-Meteo", fetched: load(`om4:${r2(lat)},${r2(lon)}`)?.t ?? null, t, temp: h.temperature_2m, dew: h.dew_point_2m, cloud: h.cloud_cover,
+      hi: h.cloud_cover_high, lomid: t.map((_, i) => Math.max(h.cloud_cover_low?.[i] ?? 0, h.cloud_cover_mid?.[i] ?? 0)),
       pop: h.precipitation_probability, wind: h.wind_speed_10m, gust: h.wind_gusts_10m,
       fog: (h.weather_code || []).map((c) => (c === 45 || c === 48 ? 2 : 0)),
       qpf: (h.precipitation || []).map((v) => v || 0), ptype: (h.weather_code || []).map(wmoPrecip) };

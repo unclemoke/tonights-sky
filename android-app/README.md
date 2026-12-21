@@ -81,5 +81,5 @@ See developer.android.com/developer-verification.
 
 The panel checks notifications, exact alarms, location ("Allow all the time", or pick a fixed place) and battery
 optimization, and takes you to each setting. Some makers stop background apps anyway: Samsung's "sleeping apps",
-MediaTek's DuraSpeed (Ulefone and others). The panel flags DuraSpeed; for others see
+MediaTek's DuraSpeed. The panel flags DuraSpeed; for others see
 [dontkillmyapp.com](https://dontkillmyapp.com).

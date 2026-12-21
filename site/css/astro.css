@@ -196,6 +196,20 @@ footer { width: 100%; max-width: 1100px; padding: 8px 12px 16px; font-size: 12px
 @media (prefers-reduced-motion: reduce) { .astro .ev .row.shimmer .t, .astro .ev .row.shimmer .c, .astro .kpbar.high i { animation: none; } }
 
 /* sky darkness bar */
+/* clouds now: the latest satellite picture's time and a small piece of it (tap for the map) */
+.astro .clouds { cursor: pointer; font-family: var(--narrow); font-stretch: condensed; }
+.astro.round .clouds { position: absolute; left: 556px; top: 868px; width: 262px; }
+.astro .clouds .hd { display: flex; align-items: center; gap: 10px; white-space: nowrap; height: 30px; }
+.astro .clouds .k { color: var(--dim); font-size: 19px; letter-spacing: .06em; text-transform: uppercase; }
+.astro .clouds .v { font-size: 23px; color: var(--text); }
+.astro .clouds .err { margin-left: auto; font-size: 19px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.astro .clouds .thumb { position: relative; margin-left: auto; width: 64px; height: 32px; flex: none; }
+.astro .clouds .thumb canvas { width: 100%; height: 100%; border: 1px solid #3a4654; border-radius: 4px; display: block; }
+.astro .clouds .thumb i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: #ffd400; box-shadow: 0 0 0 1.5px #000; }
+.astro.col .clouds .k { font-size: 12px; }
+.astro.col .clouds .v { font-size: 16px; }
+.astro.col .clouds .thumb { width: 96px; height: 48px; }
 .astro .skydark { cursor: pointer; font-family: var(--narrow); font-stretch: condensed; }
 .astro.round .skydark { position: absolute; left: 556px; top: 905px; width: 262px; }
 .astro .skydark .hd { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; height: 30px; }
@@ -250,6 +264,17 @@ footer { width: 100%; max-width: 1100px; padding: 8px 12px 16px; font-size: 12px
 .modal.sky .map .n { font-size: 22px; fill: #e8eef5; text-anchor: middle; font-weight: 700; }
 .modal.sky .map .ring { font-size: 17px; fill: #c8d2de; }
 .modal.sky .map .lab { font-size: 19px; fill: #fff; }
+.modal.clouds .map canvas { border-radius: 12px; image-rendering: auto; }
+.modal.clouds .map canvas:first-child { background: #05080c; }
+.modal.clouds .ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.modal.clouds .ctl .gap { width: 100%; height: 0; }
+.modal.clouds button:not(.x) { font-size: 20px; padding: 6px 14px; border-radius: 12px; background: #1b2430; color: var(--text);
+  border: 1px solid #3a4654; cursor: pointer; font-family: var(--narrow); font-stretch: condensed; }
+.modal.clouds button.on { border-color: var(--accent2); color: var(--accent2); }
+.modal.clouds .loop { align-self: flex-start; }
+.modal.clouds .legend { margin: 4px 0 0; padding-left: 1.1em; font-size: 19px; line-height: 25px; color: #c8d2de;
+  font-family: var(--narrow); font-stretch: condensed; }
+.modal.clouds .legend li { margin-bottom: 4px; }
 
 /* ------------------------------------------------------------ stacked layout (phones) */
 .astro.col { width: 100%; max-width: 640px; padding: 0 12px 8px; display: flex; flex-direction: column; gap: 14px; }
@@ -308,6 +333,9 @@ body > .modal .vids button, body > .modal .vids .btn { font-size: 15px; max-widt
 body > .modal.sky .col .grid { font-size: 16px; }
 body > .modal.sky .darker { font-size: 16px; line-height: 24px; }
 body > .modal.sky .map { width: min(500px, 100%); height: auto; aspect-ratio: 1; }
+body > .modal.clouds .col { order: 2; }
+body > .modal.clouds button:not(.x) { font-size: 15px; }
+body > .modal.clouds .legend { font-size: 14px; line-height: 19px; }
 /* no forecast for the night: scored as if clear, so the markers go gray (astronomy only) and the words get "?" */
 .astro .gauges .gbar.unk .mk.up { border-bottom-color: #5b6573; }
 .astro .gauges .gbar.unk .mk.dn { border-top-color: #5b6573; }

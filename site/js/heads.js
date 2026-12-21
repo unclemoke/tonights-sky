@@ -14,6 +14,8 @@ export const HEAD_ICONS = {
     + ' M4.2 18 L8.6 20 L7.8 24.4 M27.8 14 L23.4 12 L24.2 7.6"/></svg>',
   fog: '<svg viewBox="0 0 32 32" fill="none" stroke="#8fa3c8" stroke-width="2.2" stroke-linecap="round">'
     + '<path d="M4 9 q4 -3 8 0 t8 0 t8 0 M4 16 q4 -3 8 0 t8 0 t8 0 M4 23 q4 -3 8 0 t8 0 t8 0"/></svg>',
+  cirrus: '<svg viewBox="0 0 32 32" fill="none" stroke="#c8d4e6" stroke-width="2" stroke-linecap="round">'
+    + '<path d="M3 11 Q12 5 24 7 q4 .8 3 4 M6 18 Q15 13 26 15 M3 25 Q11 21 20 22 q4 .5 4 3"/></svg>',
   wind: '<svg viewBox="0 0 32 32" fill="none" stroke="#e8eef5" stroke-width="2.2" stroke-linecap="round">'
     + '<path d="M3 12 H20 a4 4 0 1 0 -4 -4 M3 18 H25 a4 4 0 1 1 -4 4 M3 24 H12"/></svg>',
   smoke: '<svg viewBox="0 0 32 32" fill="none" stroke="#c9a26a" stroke-width="2.2" stroke-linecap="round">'
@@ -67,7 +69,7 @@ export function aprilHead(now, zone, low) {
 }
 
 /** Heads-up for the night (or what's left of it), in this order: rain or snow worth more than a trace; fog in the
- *  forecast wording; gusts of 25 mph or more (a shaky tripod); smoke or dust (aerosol optical depth 0.4 or more); how
+ *  forecast wording; thin high cloud (cirrus: the forecast's high-only cloud 40% or more, when it has the layers); gusts of 25 mph or more (a shaky tripod); smoke or dust (aerosol optical depth 0.4 or more); how
  *  cold it will feel (NWS wind chill; under 48°F a hat, under 30°F a snowflake). wx: forecastSeries(), air:
  *  airSeries() or null, fmt: unix -> "HH:MM". [{icon, tip}] */
 export function headsUp(wx, air, night, now, fmt) {
@@ -100,6 +102,13 @@ export function headsUp(wx, air, night, now, fmt) {
   if (fogK.length) {
     const thick = fogK.some((i) => wx.fog[i] >= 2);
     out.push({ icon: "fog", tip: `${thick ? "Fog" : "Patchy fog possible"} from ${fmt(Math.max(a, wx.t[fogK[0]]))}` });
+  }
+  if (wx.hi) {
+    const ci = ks.filter((i) => wx.hi[i] != null && wx.hi[i] - (wx.lomid?.[i] ?? 0) >= 40);
+    if (ci.length) {
+      const top = Math.max(...ci.map((i) => wx.hi[i]));
+      out.push({ icon: "cirrus", tip: `Thin high cloud (cirrus) up to ${Math.round(top)}% from ${fmt(Math.max(a, wx.t[ci[0]]))}: dims faint stars` });
+    }
   }
   let gi = -1;
   for (const i of ks) if ((wx.gust?.[i] ?? 0) > (gi < 0 ? 0 : wx.gust[gi])) gi = i;

@@ -28,7 +28,7 @@ export const DEFAULTS = {
   on: true,
   where: "device",            // "device": where the phone is; "fixed": cfg.fixed
   fixed: null,                // {lat, lon, name}
-  lead: 30,                   // Moment of: minutes before the sight
+  lead: 30,                   // Moment of: minutes before the sight (one of LEADS)
   launchMin: 1.5, issMinEl: 40, issMaxMag: -2.5,
   v: 2,                       // 1.4: the digest / moment-of groups (migrate() reads 1.0-1.3 settings)
   // Evening digest (d...) and Moment of (m...), one key per item: dJellyDusk, mIssDawn, ...
@@ -39,6 +39,7 @@ export const DEFAULTS = {
   cloudSkip: 0.15,            // skip an ISS pass or a train when the forecast's clear-sky factor (merit.js, for bright sights) is below this
 };
 
+export const LEADS = [1, 5, 15, 30];
 export const ITEMS = ["jellyDusk", "jellyDawn", "launchOther", "issDusk", "issDawn", "trainDusk", "trainDawn", "auroraEye", "auroraCam"];
 export const keyOf = (g, item) => g + item.charAt(0).toUpperCase() + item.slice(1);       // ("m", "issDawn") -> "mIssDawn"
 
@@ -57,7 +58,9 @@ export function migrate(cfgIn) {
     for (const k of ["auroraNow", "launch", "launchDawn", "iss", "issDawn", "train", "trainDawn", "aurora", "auroraEye", "auroraEyeNight",
       "auroraCam", "auroraCamNight"]) delete c[k];
   }
-  return { ...DEFAULTS, ...c, v: DEFAULTS.v };
+  const out = { ...DEFAULTS, ...c, v: DEFAULTS.v };
+  if (!LEADS.includes(+out.lead)) out.lead = LEADS.reduce((a, b) => (Math.abs(b - out.lead) < Math.abs(a - out.lead) ? b : a));   // 20, 45 before 1.5
+  return out;
 }
 
 export const LAUNCH_MOVED = 20 * 60;

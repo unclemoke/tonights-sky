@@ -36,6 +36,8 @@ const kpQuiet = { kp: 2, rows: [[night.start - 3 * 3600, 2], [night.start, 2.3],
   const L = w.find((x) => x.kind === "launch");
   ok(L && /jellyfish/.test(L.title) && L.at === tj - 1800, `jellyfish launch 8° down alerts 30 min before (${L?.title})`);
   ok(L && /look west|look west-northwest|look northwest/.test(L.body), `says where to look: ${L?.body}`);
+  const L1 = wanted(only("mJellyDusk", { lead: 1 }), P, t0, { launches: [launch("a", tj)], kp: kpQuiet }).find((x) => x.kind === "launch");
+  ok(L1 && L1.at === tj - 60, "lead 1 minute: alert a minute before T-0");
   const td = tWithSunDown(30) + 2 * 3600;
   ok(!wanted(JD, P, t0, { launches: [launch("b", td)], kp: kpQuiet }).some((x) => x.kind === "launch"),
     "a full-night launch is not a twilight launch: no jellyfish alert");
@@ -134,7 +136,9 @@ const kpQuiet = { kp: 2, rows: [[night.start - 3 * 3600, 2], [night.start, 2.3],
   ok(!m0.dAuroraEye && !m0.dAuroraCam && m0.mJellyDusk && !m0.mJellyDawn, "1.0 aurora off: both digest aurora kinds off");
   const m3 = migrate({ launch: true, launchDawn: true, iss: false, issDawn: true, auroraEyeNight: true, auroraCam: false, lead: 20 });
   ok(m3.mJellyDawn && !m3.mIssDusk && !m3.mIssDawn && m3.mAuroraEye && !m3.mAuroraCam && m3.dAuroraEye && !m3.dAuroraCam
-    && m3.lead === 20 && m3.v === 2 && m3.launch === undefined, "1.3 settings: dawn and all-night options become Moment of ones");
+    && m3.lead === 15 && m3.v === 2 && m3.launch === undefined, "1.3 settings: dawn and all-night options become Moment of ones");
+  ok(migrate({ v: 2, lead: 20 }).lead === 15 && migrate({ v: 2, lead: 45 }).lead === 30 && migrate({ v: 2, lead: 1 }).lead === 1,
+    "lead times from before 1.5 (20, 45) snap to the nearest choice");
   const m4 = migrate({ v: 2, mIssDawn: true, dIssDusk: false });
   ok(m4.mIssDawn && !m4.dIssDusk && m4.dJellyDusk, "1.4 settings kept as they are");
 }

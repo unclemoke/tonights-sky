@@ -9,10 +9,11 @@ import * as EV from "./events.js";
 import * as DK from "./skydark.js";
 import * as M from "./merit.js";
 import * as HU from "./heads.js";
+import * as CL from "./clouds.js";
 
 const DEFAULT_PLACE = { lat: 34.1184, lon: -118.3004, name: "Griffith Observatory, Los Angeles", zone: "America/Los_Angeles",
   how: "default" };
-const SKY_EVERY = 5 * 60e3, WX_EVERY = 15 * 60e3, KP_EVERY = 5 * 60e3, EV_EVERY = 10 * 60e3;
+const SKY_EVERY = 5 * 60e3, WX_EVERY = 15 * 60e3, KP_EVERY = 5 * 60e3, EV_EVERY = 10 * 60e3, CL_EVERY = 10 * 60e3;
 const EV_AHEAD = 10 * 86400;      // launches, ISS, Starlink and comets: listed only for picked times up to this far ahead
 const TIP_MS = 2500;
 const ROUND_MIN = 640;                         // px: smaller viewports get the stacked layout
@@ -211,17 +212,19 @@ class App {
     window.dispatchEvent(new Event("tonightsskyplace"));
     this.drawPlace();
     this.sky = null; this.wx = null; this.kp = null; this.dark = null; this.merit = null; this.meritLp = null;
+    this.clouds = null;
     this.refreshAll(true);
   }
 
   refreshAll(reload = false) {
-    this.loadSky(); this.loadWx(); this.loadKp(); this.loadDark(); this.loadEvents(reload);
+    this.loadSky(); this.loadWx(); this.loadKp(); this.loadDark(); this.loadEvents(reload); this.loadClouds();
     (this.timers || []).forEach(clearInterval);
     this.timers = [
       setInterval(() => this.loadSky(), SKY_EVERY),
       setInterval(() => this.loadWx(), WX_EVERY),
       setInterval(() => this.loadKp(), KP_EVERY),
       setInterval(() => this.loadEvents(false), EV_EVERY),
+      setInterval(() => this.loadClouds(), CL_EVERY),
     ];
   }
 
@@ -400,6 +403,9 @@ class App {
     this.evCol = el("div", { class: "evcol" }, this.lower);
     this.evHead = el("div", { class: "evhead" }, this.evCol);
     this.evBox = el("div", { class: "ev" }, this.evCol);
+    this.cloudBox = el("div", { class: "clouds", role: "button", tabindex: "0", title: "Clouds now: tap for the satellite map" }, this.evCol);
+    this.cloudBox.addEventListener("click", () => this.openClouds());
+    this.cloudBox.addEventListener("keydown", (e) => { if (e.key === "Enter") this.openClouds(); });
     this.darkBox = el("div", { class: "skydark", role: "button", tabindex: "0", title: "Sky darkness: tap for the map" }, this.evCol);
     this.darkBox.addEventListener("click", () => this.openDark());
     this.darkBox.addEventListener("keydown", (e) => { if (e.key === "Enter") this.openDark(); });
@@ -409,7 +415,7 @@ class App {
       const row = e.target.closest(".row[data-id]");
       if (row) this.openEvent(row.dataset.id);
     });
-    this.drawMoon(); this.drawRS(); this.drawPlot(); this.drawWx(); this.drawEvents(); this.drawDark(); this.drawMerit();
+    this.drawMoon(); this.drawRS(); this.drawPlot(); this.drawWx(); this.drawEvents(); this.drawClouds(); this.drawDark(); this.drawMerit();
   }
 
   // ---------------------------------------------------------------- data
@@ -467,6 +473,19 @@ class App {
     try { this.dark = { ok: true, data: await DK.here(p.lat, p.lon, { sourceId: this.darkSrc }) }; }
     catch (ex) { this.dark = { ok: false, error: String(ex.message || ex) }; }
     if (p === this.place) this.drawDark();
+  }
+
+  /** The latest satellite picture's time and a small piece of it around the place (CL_EVERY). */
+  async loadClouds() {
+    if (!this.place) return;
+    const p = this.place, sat = CL.satFor(p.lat, p.lon);
+    if (!sat) { this.clouds = { ok: false, error: "no satellite view here" }; this.drawClouds(); return; }
+    try {
+      const layer = sat.color || sat.ir, ts = await CL.times(layer), t = ts[ts.length - 1];
+      const z = 6, thumb = await CL.picture(layer, t, p.lat, p.lon, z, 128, 64);
+      this.clouds = { ok: true, sat, t, thumb };
+    } catch (ex) { this.clouds = { ok: false, error: O.errText(ex) }; }
+    if (p === this.place) this.drawClouds();
   }
 
   async loadEvents(reload) {
@@ -804,6 +823,9 @@ class App {
       h += `<div class="when">${esc(d.office || "")} · clouds, rain, wind ${esc(d.when)}</div>`;
       h += line(kv("Night low", f(d.low_f), "°F"), kv("Dew pt", f(d.dew_f), "°F"));
       h += line(kv("Clouds", d.cloud_pct == null ? "--" : `${f(d.cloud_pct)}% ${d.cloud_code}`), kv("Precip", f(d.pop), "%"));
+      if (d.high_pct != null) {        // Open-Meteo's layers: the high (cirrus) cloud, and the larger of low and mid
+        h += line(kv("High cloud", f(d.high_pct), "%"), kv("Low/mid", f(d.lowmid_pct), "%"));
+      }
       h += line(kv("Wind", `${f(d.wind_mph)} / ${f(d.gust_mph)}`, "mph gust"));
       if (d.air && d.air.aod != null) h += line(kv("Air", `${d.air.word} · AOD ${d.air.aod.toFixed(2)}`));
       else h += `<div class="err">air: ${esc(d.air_error || "--")}</div>`;
@@ -830,7 +852,7 @@ class App {
     const e = this.ev;
     if (!e || !this.evBox) return;
     const now = this.now();
-    const round = this.layout === "round", maxRows = round ? 6 : 14;
+    const round = this.layout === "round", maxRows = round ? 5 : 14;
     // a picked time: the list is for that night (clock times tonight, whole days after), not a live countdown
     const live = this.live(), zone = this.zone(), n = this.night();
     const day0 = Z.parts(n && !live ? n.start : now, zone), dayN = (p) => Date.UTC(p.y, p.mo - 1, p.d) / 86400000;
@@ -950,6 +972,127 @@ class App {
     if (!this.modal) return;
     this.modal.hidden = true;
     this.modal.innerHTML = "";               // stops an embedded video too
+  }
+
+  // ---------------------------------------------------------------- clouds now (clouds.js: satellite pictures)
+  drawClouds() {
+    const b = this.cloudBox;
+    if (!b) return;
+    b.innerHTML = "";
+    const head = el("div", { class: "hd" }, b);
+    el("span", { class: "k" }, head, "Clouds now");
+    const r = this.clouds;
+    if (!r) { el("span", { class: "err" }, head, "loading…"); return; }
+    if (!r.ok) { el("span", { class: "err" }, head, r.error); return; }
+    const w = el("span", { class: "thumb" }, head);
+    w.append(r.thumb);
+    el("i", {}, w);                                     // you are here
+    el("span", { class: "v", title: `${r.sat.name} satellite picture` }, head, this.hhmm(r.t));
+    b.title = `Clouds now: ${r.sat.name} satellite picture from ${this.hhmm(r.t)}. Tap for the map`;
+  }
+
+  async openClouds() {
+    const m = this.openModal("sky clouds");
+    m.onclick = (e) => { if (!e.target.closest("select, a, button")) this.closeModal(); };   // a tap anywhere else closes it
+    el("h2", {}, m, "Clouds now");
+    const sub = el("div", { class: "sub2" }, m, "loading…");
+    const p = this.place, sat = CL.satFor(p.lat, p.lon);
+    if (!sat) {
+      sub.textContent = "No live satellite pictures here: the free ones cover the Americas, East Asia and Australia.";
+      return;
+    }
+    const v = this.cloudView ||= { ir: false, wide: false };
+    const body = el("div", { class: "body" }, m);
+    const col = el("div", { class: "col" }, body);
+    const ctl = el("div", { class: "ctl" }, col);
+    const btn = (label, on, fn) => {
+      const b = el("button", { type: "button", class: on ? "on" : "" }, ctl, label);
+      b.addEventListener("click", (e) => { e.stopPropagation(); fn(b); });
+      return b;
+    };
+    const legend = el("ul", { class: "legend" }, col);
+    const src = el("div", { class: "src" }, col);
+    src.append(`${sat.name} satellite via NASA GIBS · pictures arrive 30–60 min late · coastlines © OpenStreetMap contributors · `);
+    el("a", { href: "about.html#clouds", target: "_blank" }, src, "more");
+    const box = el("div", { class: "map" }, body);
+    const frame = el("canvas", { width: 500, height: 500 }, box);
+    const over = el("canvas", { width: 500, height: 500 }, box);
+    const svg = el("svg", { viewBox: "0 0 500 500" }, box);
+    let gen = 0, loopT = null;
+    const stop = () => { clearTimeout(loopT); loopT = null; loopB.textContent = "▶ Last 2 hours"; loopB.classList.remove("on"); };
+    const live = () => !m.hidden && m.classList.contains("clouds");
+    const ago = (t) => `${this.hhmm(t)}, ${Math.max(0, Math.round((Date.now() / 1000 - t) / 60))} min ago`;
+    const show = (cv) => { const c = frame.getContext("2d"); c.clearRect(0, 0, 500, 500); c.drawImage(cv, 0, 0); };
+    let ts = [], layer = "", z = 7;
+    const draw = async () => {
+      const my = ++gen;
+      stop();
+      layer = v.ir || !sat.color ? sat.ir : sat.color;
+      z = v.wide ? 5 : 7;
+      sub.textContent = "loading…";
+      legend.innerHTML = "";
+      const say = layer === sat.ir
+        ? ["Infrared: the colder the cloud top, the brighter, so high cloud stands out",
+          "Faint gray streaks: thin high cloud (cirrus)", "Colors: the coldest, thickest high cloud (red: storm tops)",
+          "Low cloud and fog can look like the ground: try Color"]
+        : ["Night: city lights sharp = clear", "Gray to white veil: high cloud; lights still showing through = thin cirrus",
+          "Pale blue: low cloud or fog", "Day: a true-color photo"];
+      if (!sat.color) say.splice(3, 1);
+      for (const x of say) el("li", {}, legend, x);
+      try {
+        ts = await CL.times(layer);
+        const t = ts[ts.length - 1];
+        const [sat0, coast] = await Promise.all([CL.picture(layer, t, p.lat, p.lon, z, 500),
+          CL.picture(CL.COAST, null, p.lat, p.lon, z, 500)]);
+        if (my !== gen || !live()) return;
+        show(sat0);
+        const oc = over.getContext("2d");
+        oc.clearRect(0, 0, 500, 500); oc.globalAlpha = 0.6; oc.drawImage(coast, 0, 0); oc.globalAlpha = 1;
+        sub.textContent = ago(t);
+      } catch (ex) { if (my === gen) sub.textContent = O.errText(ex); return; }
+      // rings: the two largest of these that fit
+      svg.innerHTML = "";
+      const mpp = CL.miPerPx(p.lat, z), fit = [25, 50, 100, 200, 400, 800].filter((r) => r / mpp < 235).slice(-2);
+      for (const r of fit) {
+        el("circle", { cx: 250, cy: 250, r: r / mpp, fill: "none", stroke: "#fff", "stroke-opacity": .45, "stroke-width": 1.5, "stroke-dasharray": "6 6" }, svg);
+        el("text", { x: 250 + r / mpp * .72 + 4, y: 250 - r / mpp * .72 - 4, class: "ring" }, svg, `${r} mi`);
+      }
+      el("text", { x: 250, y: 24, class: "n" }, svg, "N");
+      el("circle", { cx: 250, cy: 250, r: 7, fill: "#ffd400", stroke: "#000", "stroke-width": 2.5 }, svg);   // you
+    };
+    btn("Color", !v.ir && !!sat.color, (b) => { if (!sat.color) return; v.ir = false; mark(b); draw(); }).hidden = !sat.color;
+    btn("Infrared", v.ir || !sat.color, (b) => { v.ir = true; mark(b); draw(); });
+    el("span", { class: "gap" }, ctl);
+    const nearB = btn("Near", !v.wide, () => { v.wide = false; nearB.classList.add("on"); wideB.classList.remove("on"); draw(); });
+    const wideB = btn("Wide", v.wide, () => { v.wide = true; wideB.classList.add("on"); nearB.classList.remove("on"); draw(); });
+    function mark(b) { for (const x of ctl.querySelectorAll("button")) if (x.textContent === "Color" || x.textContent === "Infrared") x.classList.toggle("on", x === b); }
+    const loopB = el("button", { type: "button", class: "loop" }, col, "▶ Last 2 hours");
+    loopB.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (loopT) { stop(); return; }
+      const my = gen, last = ts[ts.length - 1];
+      if (!last) return;
+      const pick = ts.filter((t) => t >= last - 2 * 3600 && Math.round((last - t) / 600) % 2 === 0);
+      loopB.textContent = "loading…";
+      let n = 0;
+      const frames = await Promise.all(pick.map((t) => CL.picture(layer, t, p.lat, p.lon, z, 500).then((c) => {
+        if (my === gen) loopB.textContent = `loading ${++n}/${pick.length}…`;
+        return c;
+      })));
+      if (my !== gen || !live()) return;
+      loopB.textContent = "■ Stop"; loopB.classList.add("on");
+      let i = 0;
+      const step = () => {
+        if (my !== gen || !live()) { stop(); return; }
+        show(frames[i]);
+        sub.textContent = ago(pick[i]);
+        const hold = i === frames.length - 1 ? 1600 : 450;
+        i = (i + 1) % frames.length;
+        loopT = setTimeout(step, hold);
+      };
+      step();
+    });
+    draw();
   }
 
   // ---------------------------------------------------------------- sky darkness

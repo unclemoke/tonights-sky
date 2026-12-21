@@ -141,6 +141,7 @@ function init() {
     ["Starlink train", [["trainDusk", "Dusk"], ["trainDawn", "Dawn", 1]]],
     ["Aurora", [["auroraEye", "Naked eye overhead likely", 1], ["auroraCam", "Camera visible at horizon possible", 1]]],
   ];
+  const LEADS = [1, 5, 15, 30];                                      // alerts.js LEADS
   const keyOf = (g, item) => g + item.charAt(0).toUpperCase() + item.slice(1);
   function group(g) {
     // the Kp each aurora kind needs where the last check looked (runner.js log.bars, from alerts.js auroraBars)
@@ -174,8 +175,9 @@ function init() {
       ${group("d")}
       <h3>Moment of</h3>
       <p class="gdesc">Sent only shortly before the sight itself, if it's likely visible to you: your cue to head outside
-        and look up! ${sel("lead", [[15, "15"], [20, "20"], [30, "30"], [45, "45"]], cfg.lead)} minutes before (aurora: when
-        the live Kp gets there in the dark, once a night).</p>
+        and look up! ${sel("lead", LEADS.map((m) => [m, String(m)]), cfg.lead)} ${cfg.lead === 1 ? "minute" : "minutes"} before
+        (aurora: at nautical dusk, when the Sun is 12° down, or when the live Kp reaches the threshold later that night,
+        but at most one alert of each type per night).</p>
       ${group("m")}
       <h3>What counts</h3>
       <div class="sub2 flat">Jellyfish launches: twilight ones worth at least ${sel("launchMin", [[1, "1 point: any twilight launch"], [1.5, "1.5: noteworthy"], [3, "3: the best ones"]], cfg.launchMin)}</div>

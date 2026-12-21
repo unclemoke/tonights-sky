@@ -25,7 +25,7 @@
 <body>
 <p><a href="./">← Back to the sky</a></p>
 <h1><span style="color:var(--accent);letter-spacing:.08em">UNCLEMOKE.COM</span>: Nightly Skywatching Forecast</h1>
-<p class="byline"><i>This is a hobby vibe-coding project made by <a href="https://mdk.caltech.edu">Michael Kelzenberg</a>, who <span class="gasp">*gasp*</span> manually wrote this (and only this) paragraph.  I am a scientist by day, but I enjoy stargazing and astrophotography by night, and I sometimes volunteer as a night photography instructor at parks and events.  This app quickly pulls together some key details to help determine if it's a good night for stargazing or photography, tailored somewhat specifically to my interests, it should be generally useful to anyone looking for clear dark skies with interesting stuff to see or photograph.  This is free for anyone to use -- no agenda, no upsell, no ads, and I don't want your freakin' data.  You won't find it in the app store, but you can <a href="#offline">install an offline copy</a> of this page as an 'app' on your desktop or home screen if you want -- and Android users can <a href="#app">sideload it as an APK</a> to add real-time notifications of spectacular dusk rocket launches, naked-eye auroras, etc.  Now get out there and enjoy the night sky!</i></p>
+<p class="byline"><i>This is a hobby vibe-coding project made by <a href="https://mdk.caltech.edu">Michael Kelzenberg</a>, who <span class="gasp">*gasp*</span> manually wrote this (and only this) paragraph.  I am a scientist by day, but I enjoy stargazing and astrophotography by night, and I sometimes volunteer as a night photography instructor at parks and events.  This app quickly pulls together some key details to help determine if it's a good night for stargazing or photography, tailored somewhat specifically to my interests, it should be generally useful to anyone looking for clear dark skies with interesting stuff to see or photograph.  This is free for anyone to use -- no agenda, no upsell, no ads, and I don't want your freakin' data.  You won't find it in the app store, but you can <a href="#offline">install an offline copy</a> of this page as an 'app' on your desktop or home screen if you want -- and Android users can <a href="#app">sideload it as an APK</a> to add real-time notifications of spectacular dusk rocket launches, naked-eye auroras, etc.  The entire project is <a href="https://github.com/unclemoke/tonights-sky">open-source on GitHub</a>.  Now get out there and enjoy the night sky!</i></p>
 <p>What's up tonight from where you are: the Moon and its rise and set, the Sun, a sunset-to-sunrise chart of the Moon,
 the Milky Way's core and winter arm, the bright planets, the night's weather and aerosols, the chance of an aurora, and coming
 events: eclipses, meteor showers, nearby rocket launches, ISS passes and fresh Starlink trains. Plus how dark the sky is
@@ -49,6 +49,7 @@ where you stand, and where the nearest darker skies are.</p>
     Our server builds the file from the event's name and time and keeps nothing. Pink: happening soon or tonight; rainbow: happening now. Launches are listed
     from US launch sites within about 1200 km (750 mi). Launches, ISS passes, Starlink trains and comets are only listed
     from now to 10 days ahead; for other dates the list shows just eclipses and meteor showers.</li>
+  <li><b>Clouds now:</b> tap the little satellite picture for the cloud map, <a href="#clouds">below</a>.</li>
   <li><b>Sky darkness:</b> tap the bar for the 100-mile map and the nearest darker skies.</li>
   <li><b>Prospects and heads-up icons</b>: tap a prospect for what drives it; tap an
     icon for its numbers. More <a href="#prospects">below</a>.</li>
@@ -79,12 +80,13 @@ where you stand, and where the nearest darker skies are.</p>
 <p id="apk-inapp" hidden>You're in the app. Alerts are set up under <i>🔔 Notifications</i> near the top of the main page.</p>
 <p>For the alerts to arrive on time, the app needs notifications, location "Allow all the time" (or a fixed place),
   and its battery use not optimized; the Notifications panel checks each and takes you to the right setting. Phones with
-  MediaTek's <i>DuraSpeed</i> (Ulefone and others) stop background apps that aren't on its list: switch the app on there.</p>
+  MediaTek's <i>DuraSpeed</i> stop background apps that aren't on its list: switch the app on there.</p>
 
 <h2>Your privacy</h2>
 <p>Everything is worked out in your browser. Your position is sent to the forecast services (the US National Weather
-Service, and Open-Meteo outside the US) rounded to about 1 km, and nowhere else. Place search goes to Open-Meteo; the
-map picker loads OpenStreetMap tiles. The page keeps a few things in your browser's local storage (cached forecasts,
+Service, and Open-Meteo, which also gives the low / mid / high cloud everywhere) rounded to about 1 km, and nowhere else.
+Place search goes to Open-Meteo; the map picker loads OpenStreetMap tiles; the cloud map loads NASA's satellite picture
+tiles for a few hundred miles around you. The page keeps a few things in your browser's local storage (cached forecasts,
 orbits, listed passes) and sets no cookies. No analytics.</p>
 
 <h2>How good is it</h2>
@@ -107,16 +109,36 @@ one person's rule of thumb, not an objective rating.</p>
     ones, which hold too little water to haze the sky; there it becomes a frost-on-lenses warning instead). The first few hours of darkness count double, since that's when most people are out.
     The result is an average per dark hour (Meh, Okay, Fun or Amazing), plus the best single hour and when it is.</li>
   <li><b>Events/Sights</b> is about the eye, not the camera: points for one-off things worth stepping outside for,
-    each reduced by cloud, haze, fog or rain at the time. Roughly in order of weight: a total lunar eclipse, a likely
+    each reduced by cloud, haze, fog or rain at the time (thin high cloud costs these only half as much as low cloud: a
+    bright light shines through cirrus). Roughly in order of weight: a total lunar eclipse, a likely
     naked-eye aurora, a rocket launch at dusk when the plume lights up in sunlight (less for a distant or night launch),
     a Starlink train or ISS pass, a meteor shower near its peak, a bright comet, and small bonuses for Jupiter and
     Saturn before midnight and the Milky Way's core in a dark sky. Normal, Noteworthy or Exceptional.</li>
   <li><b>Heads-up icons</b>, for the rest of the night: an umbrella for rain or snow beyond a trace, wavy lines for
-    fog in the forecast, a gust for wind of 25 mph or more, smoke for heavy smoke or dust, a hat if it will feel colder
+    fog in the forecast, wisps for thin high cloud (cirrus: the forecast's high cloud at least 40% of the sky, with little
+    low or mid cloud under it), a gust for wind of 25 mph or more, smoke for heavy smoke or dust, a hat if it will feel colder
     than 48°F with the wind chill, a snowflake below 30°F. A cloud with a question mark means there's no weather
     forecast for that night (not loaded yet, offline, or more than about 3½ days out): the prospects are then scored
     as if the sky were clear, with a "?" after the words and the best time, and gray markers. A cloud with a clock means
     the forecast is more than 3 hours old (you're probably offline): "?" marks again, but the markers keep their color.</li>
+</ul>
+
+<h2 id="clouds">Clouds now and high cloud</h2>
+<p>The weather box gives the forecast's <b>high cloud</b> (cirrus level, above about 26,000 ft or 8 km) and the larger of its
+low and mid cloud, from Open-Meteo's models; the total cloud is the National Weather Service's in the US. Thin cirrus
+barely hides a rocket launch or the ISS but washes out the Milky Way and faint stars, and models are not very good at
+forecasting it, so check the sky itself before a long drive.</p>
+<p><b>Clouds now</b> shows the latest weather-satellite picture around you: GOES-East or GOES-West for the Americas,
+Himawari for East Asia, Australia and the west Pacific (none for Europe, Africa or western Asia yet). Pictures come
+every 10 minutes and reach the page 30 to 60 minutes after they're taken. Tap it for a map about 300 or 1,200 miles across,
+and <i>Last 2 hours</i> to see which way the clouds are moving.</p>
+<ul>
+  <li><b>Color</b> (GeoColor, GOES only): at night, city lights where the air is clear; low cloud and fog pale blue;
+    high cloud gray to white, from the infrared. Lights glowing through a gray veil mean thin cirrus. By day it's a
+    true-color photo.</li>
+  <li><b>Infrared</b> (10.3 µm): the colder the cloud top, the brighter, so high cloud stands out day and night and thin
+    cirrus shows as faint gray streaks; the coldest, thickest cloud is colored. Low cloud and fog are close to the
+    ground's own temperature and can be hard to see.</li>
 </ul>
 
 <h2 id="dark">Sky darkness</h2>
@@ -140,7 +162,11 @@ mile across. Water is left out of the search for darker skies.</p>
   <dt>Moon picture</dt><dd>NASA's CGI Moon Kit, from Lunar Reconnaissance Orbiter LROC WAC data (NASA Scientific
     Visualization Studio, svs.gsfc.nasa.gov/4720). Public domain.</dd>
   <dt>Weather</dt><dd>US: <a href="https://www.weather.gov/">National Weather Service</a> gridpoint forecasts (public domain).
-    Elsewhere: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</dd>
+    Elsewhere, and the low / mid / high cloud everywhere: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</dd>
+  <dt>Satellite pictures</dt><dd>We acknowledge the use of imagery provided by services from NASA's
+    <a href="https://earthdata.nasa.gov/gibs">Global Imagery Browse Services (GIBS)</a>, part of NASA's Earth Science Data
+    and Information System (ESDIS). GOES-East and GOES-West ABI pictures from NOAA; GeoColor by NOAA and CIRA (Colorado
+    State University); Himawari AHI pictures from the Japan Meteorological Agency. Coastlines © OpenStreetMap contributors.</dd>
   <dt>Aerosols</dt><dd><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo air quality</a>, from the
     Copernicus Atmosphere Monitoring Service (CAMS). Contains modified Copernicus Atmosphere Monitoring Service information.</dd>
   <dt>Kp index</dt><dd><a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (public domain).</dd>

@@ -56,6 +56,7 @@ export const CFG = {
   cloudZeroOctas: 6,               // 0.5 per eighth of cloud, nothing at this many eighths
   eyeCloudZero: 80,                // bright sights by eye (launches, passes, planets, eclipses): the clear share of the sky,
                                    //   nothing at this much cloud (%): a bright light shows through any gap
+  eyeHighCloud: 0.5,               // ... and high-only cloud (thin cirrus, when the forecast splits the layers) counts this much
   rainPop: 70,                     // chance of rain (%) that zeroes the dew/fog factor
   dewLowC: 1, dewLowVal: 0.2,      // dew-point spread (°C) at or under which the dew factor is dewLowVal (damp, hazy air)
   dewFullC: 7,                     // ... ramping up to 1 at this spread
@@ -236,7 +237,10 @@ export function wxFactors(w, cfg = CFG) {
   const f = {};
   if (w.cloud == null) f.wxc = null;
   else { const o = Math.round(w.cloud / 12.5); f.wxc = o >= cfg.cloudZeroOctas ? 0 : 0.5 ** o; }
-  f.wxcEye = w.cloud == null ? null : clamp(1 - w.cloud / cfg.eyeCloudZero);
+  // bright sights shine through thin high cloud: the part of the cloud that's high only counts less for them (only when
+  // the forecast has the layers: w.hi, w.lomid)
+  const thin = w.hi == null || w.cloud == null ? 0 : Math.min(w.cloud, Math.max(0, w.hi - (w.lomid ?? 0)));
+  f.wxcEye = w.cloud == null ? null : clamp(1 - (w.cloud - (1 - cfg.eyeHighCloud) * thin) / cfg.eyeCloudZero);
   f.wxd = w.aod == null ? null : 10 ** (-0.4 * 1.086 * w.aod * cfg.aodAirmass);
   // rain / fog only (what the events score uses: dew on a lens doesn't matter to eyes)
   const rain = w.pop != null && w.pop >= cfg.rainPop ? 0 : 1;
@@ -309,7 +313,8 @@ export function computeNight(o) {
     const W = o.wx || {};
     const w = { cloud: interp(W.t, W.cloud, t), temp: interp(W.t, W.temp, t), dew: interp(W.t, W.dew, t),
       pop: interp(W.t, W.pop, t), wind: interp(W.t, W.wind, t), gust: interp(W.t, W.gust, t), fog: atHour(W.t, W.fog, t),
-      aod: o.air ? interp(o.air.t, o.air.aod, t) : null };
+      aod: o.air ? interp(o.air.t, o.air.aod, t) : null,
+      hi: W.hi ? interp(W.t, W.hi, t) : null, lomid: W.lomid ? interp(W.t, W.lomid, t) : null };
     const f = wxFactors(w, cfg);
     const k_ = cfg.kClean + 1.086 * (w.aod ?? cfg.aodDefault);
     const g = { sun, moon, moonPA: ph.phase_angle, k: k_, moonOff: blanks.some(([a, b]) => t >= a && t <= b) };
@@ -594,7 +599,11 @@ export function highlights(o, res, ev, loss, evs, night, fmt) {
       const cl = st.filter((s, i) => inDark[i] && s.w.cloud != null).map((s) => s.w.cloud);
       const avg = cl.length ? cl.reduce((a, b) => a + b) / cl.length : 0;
       const run = darkWhen((s) => (s.w.cloud ?? 0) >= 20);
-      bad.push(join(avg >= 75 || (sh >= 0.6 && run !== "all night") ? "clouded out" : avg >= 40 ? "mostly cloudy" : "partly cloudy", run));
+      // mostly high (the forecast's high cloud covers most of it, with little low or mid): say cirrus
+      const hs = st.filter((s, i) => inDark[i] && s.w.hi != null && (s.w.cloud ?? 0) >= 20);
+      const high = hs.length && hs.filter((s) => s.w.hi - (s.w.lomid ?? 0) >= 0.6 * s.w.cloud).length >= 0.6 * hs.length;
+      const word = avg >= 75 || (sh >= 0.6 && run !== "all night") ? "clouded out" : avg >= 40 ? "mostly cloudy" : "partly cloudy";
+      bad.push(join(high ? (word === "clouded out" ? "clouded out by high cloud (cirrus)" : "thin high cloud (cirrus)") : word, run));
     }
     else if (k === "haze") bad.push(Math.max(...st.map((s) => s.w.aod ?? 0)) >= T.smoky ? "smoky or dusty skies" : "hazy skies");
     else if (k === "dew") {
