@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import * as A from "../../site/js/astrocalc.js";
 import * as SKY from "../../site/js/sky.js";
+import * as O from "../../site/js/online.js";
 import { wanted, reconcile, idOf, LAUNCH_MOVED, auroraBars, migrate, ITEMS, keyOf } from "../runner/alerts.js";
 
 let fails = 0, n = 0;
@@ -128,6 +129,52 @@ const kpQuiet = { kp: 2, rows: [[night.start - 3 * 3600, 2], [night.start, 2.3],
   const kp5 = { kp: 3, rows: [[night.start - 3 * 3600, 3], [night.start, 5], [night.start + 3 * 3600, 4]] };
   const dD = wanted(only("dAuroraEye", "dAuroraCam"), north, t0, { kp: kp5 });
   ok(dD.length === 1 && /by camera/.test(dD[0].body) && !/overhead/.test(dD[0].body), `Kp 5 forecast in Duluth: digest says camera, not overhead (${dD[0]?.body})`);
+}
+
+// ---- aurora now: OVATION (a made-up map) and the solar wind, for Moment-of alerts in the dark
+{
+  const north = { lat: 46.8, lon: -92.1, zone: "America/Chicago" };              // Duluth
+  const nN = SKY.night(north.lat, north.lon, t0, north.zone), dark = nN.start + 5 * 3600;
+  const kpCalm = { kp: 1, rows: [[nN.start - 3 * 3600, 1], [nN.start, 1.3], [nN.start + 3 * 3600, 1]] };
+  // an oval over Canada: `edge`% at its equatorward edge (52-53°N, ~580 km from Duluth), 40% from 54°N (out of sight), for 100°W-80°W (+ any extra cells)
+  const oval = (edge, extra = []) => {
+    const cells = [];
+    for (let lo = 260; lo <= 280; lo++) for (let la = 52; la <= 60; la++) cells.push(lo * 181 + la + 90, la < 54 ? edge : 40);
+    for (const [la, lo, a] of extra) cells.push(((lo + 360) % 360) * 181 + la + 90, a);
+    return { cells };
+  };
+  const quietSw = { t: dark, arrive: dark + 3000, bz: 2, bt: 4, speed: 380, density: 3, bz30: 1, south_min: 0 };
+  const strongSw = { ...quietSw, bz: -16, bz30: -14, speed: 620, south_min: 45 };
+  const aurOf = (ov, sw = quietSw) => ({ ov: O.ovationAt(ov, north.lat, north.lon), sw });
+  const at = O.ovationAt(oval(12), north.lat, north.lon);
+  ok(at.cam === 12 && at.eye === 0 && at.over === 0 && at.at_lat >= 52 && at.at_km <= 800,
+    `OVATION in sight from Duluth: ${at.cam}% at ${at.at_lat}°N ${at.at_km} km; none within ${O.AUR.eyeKm} km or overhead`);
+  const at2 = O.ovationAt(oval(12), 34.1, -118.3);
+  ok(at2.cam === 0, "the same oval is out of sight from Los Angeles");
+  const near = { cells: [Math.round(268 * 181 + 47 + 90), 45] };
+  ok(O.ovationAt(near, north.lat, north.lon).over === 45, "a 45% cell over Duluth counts as overhead");
+  ok(O.swStrong(strongSw) && !O.swStrong(quietSw) && !O.swStrong(null), "solar wind: strongly favorable only with Bz well south and fast");
+
+  const cam = only("mAuroraCam"), eye = only("mAuroraEye");
+  let w = wanted(cam, north, dark, { kp: kpCalm, aur: aurOf(oval(12)) });
+  ok(w.length === 1 && w[0].kind === "aurora-now" && /OVATION/.test(w[0].body) && /mi to the north/.test(w[0].body),
+    `Kp 1, OVATION 12% in sight: camera alert (${w[0]?.title} | ${w[0]?.body})`);
+  ok(!wanted(eye, north, dark, { kp: kpCalm, aur: aurOf(oval(12)) }).length, "... but not overhead");
+  w = wanted(eye, north, dark, { kp: kpCalm, aur: aurOf(near) });
+  ok(w.length === 1 && /overhead likely/.test(w[0].title) && /45% chance overhead/.test(w[0].body), `OVATION 45% overhead: ${w[0]?.title}`);
+  ok(!wanted(cam, north, dark, { kp: kpCalm, aur: aurOf({ cells: [] }) }).length, "a quiet OVATION map and Kp 1: nothing");
+  ok(!wanted(cam, north, nN.start - 7200, { kp: kpCalm, aur: aurOf(oval(12)) }).length,
+    "OVATION before dusk says nothing about tonight: no alert");
+  ok(wanted(cam, north, dark, { kp: kpCalm }).length === 0, "without OVATION, Kp 1: nothing (the Kp rule as before)");
+  const bD = auroraBars(north.lat, north.lon);
+  const kpNear = { kp: +(bD.eye - 0.7).toFixed(1), rows: kpCalm.rows };
+  w = wanted(eye, north, dark, { kp: kpNear, aur: aurOf({ cells: [] }, strongSw) });
+  ok(w.length === 1 && /may climb/.test(w[0].body) && /strongly favorable/.test(w[0].body),
+    `Kp ${kpNear.kp}, under the overhead bar ${bD.eye.toFixed(1)}, with a strong solar wind: alert (${w[0]?.body})`);
+  ok(!wanted(eye, north, dark, { kp: kpNear, aur: aurOf({ cells: [] }) }).length, "the same Kp with a quiet solar wind: nothing");
+  let r = reconcile(wanted(cam, north, dark, { kp: kpCalm, aur: aurOf(oval(12)) }), null, dark);
+  r = reconcile(wanted(cam, north, dark + 1800, { kp: kpCalm, aur: aurOf(oval(12)) }), r.state, dark + 1800);
+  ok(r.schedule.length === 0, "OVATION alert: once a night");
 }
 
 // ---- settings from 1.0-1.3

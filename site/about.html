@@ -49,6 +49,8 @@ where you stand, and where the nearest darker skies are.</p>
     Our server builds the file from the event's name and time and keeps nothing. Pink: happening soon or tonight; rainbow: happening now. Launches are listed
     from US launch sites within about 1200 km (750 mi). Launches, ISS passes, Starlink trains and comets are only listed
     from now to 10 days ahead; for other dates the list shows just eclipses and meteor showers.</li>
+  <li><b>Aurora:</b> Kp, tonight's Kp forecast and whether that's enough here; for the present, a line with NOAA's
+    aurora model and the solar wind (hover for the details). More <a href="#aurora">below</a>.</li>
   <li><b>Clouds now:</b> tap the little satellite picture for the cloud map, <a href="#clouds">below</a>.</li>
   <li><b>Sky darkness:</b> tap the bar for the 100-mile map and the nearest darker skies.</li>
   <li><b>Prospects and heads-up icons</b>: tap a prospect for what drives it; tap an
@@ -69,7 +71,8 @@ where you stand, and where the nearest darker skies are.</p>
 <h2 id="app">Android app with alerts</h2>
 <p>There's also an Android app: the same page, plus <b>notifications for rare sights</b>: twilight rocket launches (the
   "jellyfish") and other night launches, bright high ISS passes, Starlink trains, and aurora when the Kp reaches photographic or
-  naked-eye thresholds for your geomagnetic latitude. Pick each for an <i>evening digest</i> (an hour before sunset, listing the night's sights) and/or a
+  naked-eye thresholds for your geomagnetic latitude, or NOAA's aurora model or the solar wind says it's happening
+  (<a href="#aurora">below</a>). Pick each for an <i>evening digest</i> (an hour before sunset, listing the night's sights) and/or a
   <i>moment-of</i> alert just before the sight itself. Your phone works them out itself every half hour or so, from the same
   sources as this page; there's no server and no account, and your position stays on the phone. Its home-screen icon
   shows tonight's Moon phase. It installs next to the home-screen app above.</p>
@@ -85,8 +88,8 @@ where you stand, and where the nearest darker skies are.</p>
 <h2>Your privacy</h2>
 <p>Everything is worked out in your browser. Your position is sent to the forecast services (the US National Weather
 Service, and Open-Meteo, which also gives the low / mid / high cloud everywhere) rounded to about 1 km, and nowhere else.
-Place search goes to Open-Meteo; the map picker loads OpenStreetMap tiles; the cloud map loads NASA's satellite picture
-tiles for a few hundred miles around you. The page keeps a few things in your browser's local storage (cached forecasts,
+Place search goes to Open-Meteo; the map picker loads OpenStreetMap tiles; the cloud map loads satellite picture
+tiles from NASA, or from the University of Wisconsin's RealEarth, for a few hundred miles around you. The page keeps a few things in your browser's local storage (cached forecasts,
 orbits, listed passes) and sets no cookies. No analytics.</p>
 
 <h2>How good is it</h2>
@@ -123,6 +126,28 @@ one person's rule of thumb, not an objective rating.</p>
     the forecast is more than 3 hours old (you're probably offline): "?" marks again, but the markers keep their color.</li>
 </ul>
 
+<h2 id="aurora">Aurora: Kp, and right now</h2>
+<p><b>Kp</b> is one number for the whole planet's magnetic disturbance, 0 to 9, averaged over 3 hours. With NOAA's
+3-day Kp forecast it says whether tonight could bring an aurora within sight of you: "needs Kp 6" means the oval's
+edge should come near enough to be seen low on your poleward horizon at about that level. Good for planning, but slow, and blind
+to where the aurora actually is.</p>
+<p>For <b>right now</b> the page adds a line under Kp, like <i>now 10% in sight · Bz −6 · 364 km/s</i>:</p>
+<ul>
+  <li><b>% in sight</b>: NOAA's <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">OVATION</a> model
+    gives the chance of aurora overhead, on a map of the whole Earth, for the next 30 to 90 minutes, worked out from
+    the solar wind measured a million miles upstream. From most places an aurora is seen low on the horizon, hundreds
+    of miles away, so this is the highest chance within about 500 miles. Hover for the chance overhead and within
+    about 300 miles (low, by eye).</li>
+  <li><b>Bz and speed</b>: the solar wind due at Earth in the next hour or so. Bz is the north-south part of its
+    magnetic field: south (negative) opens the door, and −10 nT or lower for half an hour at 450 km/s or more is when
+    auroras flare up. The page adds "strong" then.</li>
+</ul>
+<p>In the dark (Sun 12° down) these can raise "no aurora" to "aurora possible" (10% within about 500 miles) or
+"likely" (25% within about 300 miles, or 30% overhead). The cloud map's <b>Aurora oval</b> button draws OVATION's 10%,
+50% and 90% lines over the satellite picture: aurora and clouds together. OVATION tends to fall short in the very
+biggest storms (in May 2024 auroras were seen far south of its oval), so the Kp rules still count, and these thresholds
+are a first guess, to be tuned after a real storm.</p>
+
 <h2 id="clouds">Clouds now and high cloud</h2>
 <p>The weather box gives the forecast's <b>high cloud</b> (cirrus level, above about 26,000 ft or 8 km) and the larger of its
 low and mid cloud, from Open-Meteo's models; the total cloud is the National Weather Service's in the US. Thin cirrus
@@ -130,15 +155,25 @@ barely hides a rocket launch or the ISS but washes out the Milky Way and faint s
 forecasting it, so check the sky itself before a long drive.</p>
 <p><b>Clouds now</b> shows the latest weather-satellite picture around you: GOES-East or GOES-West for the Americas,
 Himawari for East Asia, Australia and the west Pacific (none for Europe, Africa or western Asia yet). Pictures come
-every 10 minutes and reach the page 30 to 60 minutes after they're taken. Tap it for a map about 300 or 1,200 miles across,
-and <i>Last 2 hours</i> to see which way the clouds are moving.</p>
+every 10 minutes and reach the page 30 to 60 minutes after they're taken (Color and Infrared) or 10 to 20 minutes
+(Cloud phase and Dust). Tap it for a map about 300 or 1,200 miles across, and <i>Last 2 hours</i> to see which way the
+clouds are moving. Each picture type has its color key beside the map. When a piece of the newest picture isn't
+ready yet, the map fills it from 10 or 20 minutes earlier and says so.</p>
 <ul>
   <li><b>Color</b> (GeoColor, GOES only): at night, city lights where the air is clear; low cloud and fog pale blue;
     high cloud gray to white, from the infrared. Lights glowing through a gray veil mean thin cirrus. By day it's a
     true-color photo.</li>
   <li><b>Infrared</b> (10.3 µm): the colder the cloud top, the brighter, so high cloud stands out day and night and thin
     cirrus shows as faint gray streaks; the coldest, thickest cloud is colored. Low cloud and fog are close to the
-    ground's own temperature and can be hard to see.</li>
+    ground's own temperature and can be hard to see. The key gives the temperature for each shade, in °F.</li>
+  <li><b>Cloud phase</b>: after sunset where you are, <i>Night Microphysics</i>, the infrared recipe forecasters use to
+    tell cloud types apart at night: dark blue, purple and black are thin high ice cloud (cirrus) that's easy to miss
+    by eye; aqua to gray is fog and low cloud. While the Sun is up, the day recipe: <i>Day Cloud Type</i> for GOES (Day
+    Cloud Phase Distinction made with the 1.38 µm cirrus band, so thin cirrus shows teal) or JMA's <i>Day
+    Microphysics</i> for Himawari.</li>
+  <li><b>Dust</b>: the Dust RGB. Dust shows magenta to pink by day; at night its color depends on its height. Dust and
+    smoke dim the stars even when the sky is clear. It also sorts cloud by height: red is cold, thick cloud, black thin
+    high ice cloud.</li>
 </ul>
 
 <h2 id="dark">Sky darkness</h2>
@@ -166,10 +201,13 @@ mile across. Water is left out of the search for darker skies.</p>
   <dt>Satellite pictures</dt><dd>We acknowledge the use of imagery provided by services from NASA's
     <a href="https://earthdata.nasa.gov/gibs">Global Imagery Browse Services (GIBS)</a>, part of NASA's Earth Science Data
     and Information System (ESDIS). GOES-East and GOES-West ABI pictures from NOAA; GeoColor by NOAA and CIRA (Colorado
-    State University); Himawari AHI pictures from the Japan Meteorological Agency. Coastlines © OpenStreetMap contributors.</dd>
+    State University); Himawari AHI pictures from the Japan Meteorological Agency. Cloud phase and Dust pictures and
+    their color keys: <a href="https://realearth.ssec.wisc.edu/">RealEarth</a>, Space Science and Engineering Center,
+    University of Wisconsin–Madison. Coastlines © OpenStreetMap contributors.</dd>
   <dt>Aerosols</dt><dd><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo air quality</a>, from the
     Copernicus Atmosphere Monitoring Service (CAMS). Contains modified Copernicus Atmosphere Monitoring Service information.</dd>
-  <dt>Kp index</dt><dd><a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a> (public domain).</dd>
+  <dt>Kp, aurora and solar wind</dt><dd><a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>:
+    planetary Kp, the 3-day Kp forecast, the OVATION aurora forecast and the propagated real-time solar wind (public domain).</dd>
   <dt>Launches</dt><dd><a href="https://thespacedevs.com/llapi">Launch Library 2</a> by The Space Devs (free tier).</dd>
   <dt>ISS and Starlink orbits</dt><dd><a href="https://celestrak.org/">CelesTrak</a> (Dr T. S. Kelso), including SpaceX's
     own Starlink ephemerides.</dd>

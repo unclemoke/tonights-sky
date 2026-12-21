@@ -176,8 +176,9 @@ function init() {
       <h3>Moment of</h3>
       <p class="gdesc">Sent only shortly before the sight itself, if it's likely visible to you: your cue to head outside
         and look up! ${sel("lead", LEADS.map((m) => [m, String(m)]), cfg.lead)} ${cfg.lead === 1 ? "minute" : "minutes"} before
-        (aurora: at nautical dusk, when the Sun is 12° down, or when the live Kp reaches the threshold later that night,
-        but at most one alert of each type per night).</p>
+        (aurora: at nautical dusk, when the Sun is 12° down, or later that night when the live Kp reaches the threshold,
+        NOAA's aurora model gives a good chance within sight, or a strong solar wind arrives with Kp close; at most one
+        alert of each type per night).</p>
       ${group("m")}
       <h3>What counts</h3>
       <div class="sub2 flat">Jellyfish launches: twilight ones worth at least ${sel("launchMin", [[1, "1 point: any twilight launch"], [1.5, "1.5: noteworthy"], [3, "3: the best ones"]], cfg.launchMin)}</div>

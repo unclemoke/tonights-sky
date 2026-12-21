@@ -3,7 +3,7 @@
 //
 // Only rare sights (the user's choice; no photography-merit alerts), in two groups, each with its own checkboxes:
 //   Evening digest  one notification about an hour before sunset listing tonight's (and the next dawn's) sights, if any
-//   Moment of       one per sight, `lead` minutes before it (aurora: when the live Kp passes the bar in the dark)
+//   Moment of       one per sight, `lead` minutes before it (aurora: when it's happening, in the dark)
 // The items (ITEMS): twilight "jellyfish" launches at dusk / at dawn, all other launches, ISS passes and Starlink trains
 // at dusk / at dawn (dawn: the Sun rising then, so after the middle of the night), and aurora in two kinds, each with
 // its own Kp bar (auroraBars): "eye", overhead by naked eye likely; "cam", a camera may catch it low on the horizon.
@@ -15,7 +15,10 @@
 //   ISS          passes at least issMinEl high and issMaxMag bright, not under a cloudy forecast
 //   trains       Starlink trains (events.js), in the days after a launch, not under a cloudy forecast
 //   aurora       digest: tonight's Kp forecast (or the live Kp) reaches the kind's bar
-//                moment: the live Kp reaches the bar while the Sun is 12°+ down (once a night per kind)
+//                moment: while the Sun is 12°+ down (once a night per kind), any of: the live Kp reaches the bar;
+//                NOAA's OVATION model gives the kind's chance within sight for the next hour (eye: AUR.overPct overhead;
+//                cam: AUR.camPct within AUR.camKm); or the solar wind is strongly favorable (online.js swStrong) and the
+//                live Kp is within 1 of the bar
 import * as A from "../../site/js/astrocalc.js";
 import * as Z from "../../site/js/tz.js";
 import * as O from "../../site/js/online.js";
@@ -208,12 +211,16 @@ export function sights(cfg, place, now, data, notes, night, s) {
     const from = Math.max(now, night.start), rows = (data.kp.rows || []).filter(([t]) => t + 3 * 3600 > from && t < night.end);
     const kpMax = rows.length ? Math.max(...rows.map(([, k]) => k)) : null;
     const live = data.kp.kp ?? null;
+    const ov = data.aur?.ov || null, sw = data.aur?.sw || null, strong = O.swStrong(sw);
     const pole = (s.res.pole === "S") ? "south" : "north";
     const c12 = A.crossings("sun", night.start, night.end, lat, lon, -12, 300);
     const darkFrom = c12.find((x) => x[1] < 0)?.[0] ?? night.start, darkTo = [...c12].reverse().find((x) => x[1] > 0)?.[0] ?? night.end;
     const f1 = (x) => x.toFixed(1);
     notes.push(`Kp: overhead by eye needs ${f1(bars.eye)}${bars.overhead > 9 ? ` (${f1(bars.overhead)}: top of the scale)` : ""}, `
-      + `camera on the horizon ${f1(bars.cam)}; tonight's forecast max ${kpMax == null ? "?" : f1(kpMax)}, now ${live ?? "?"}`);
+      + `camera on the horizon ${f1(bars.cam)}; tonight's forecast max ${kpMax == null ? "?" : f1(kpMax)}, now ${live ?? "?"}`
+      + (ov ? `; OVATION overhead ${ov.over}%, in sight ${ov.cam}%` : "")
+      + (sw ? `; solar wind Bz ${sw.bz30.toFixed(1)} (30 min), ${Math.round(sw.speed ?? 0)} km/s${strong ? ", strongly favorable" : ""}` : ""));
+    const darkSoon = now >= darkFrom - 1800;          // OVATION and the solar wind only speak for the next hour or so
     for (const k of ["eye", "cam"]) {
       const bar = bars[k], eye = k === "eye", item = eye ? "auroraEye" : "auroraCam";
       if (!wants(item)) continue;
@@ -228,11 +235,21 @@ export function sights(cfg, place, now, data, notes, night, s) {
             + `(Kp ${live != null && live >= bar && (kpMax ?? -1) < bar ? `now ${f1(live)}` : `forecast up to ${f1(kpMax)}`}, `
             + `${eye && bars.overhead > 9 ? "the top of the scale here" : `${f1(bar)} needed here`})` });
       }
-      if (live != null && live >= bar && now < darkTo) {
+      const byKp = live != null && live >= bar;
+      const byOv = darkSoon && !!ov && (eye ? ov.over >= O.AUR.overPct : ov.cam >= O.AUR.camPct);
+      const bySw = darkSoon && strong && live != null && live >= bar - 1;
+      if ((byKp || byOv || bySw) && now < darkTo) {
         const t = Math.max(now, darkFrom);
+        const swTxt = sw ? `the solar wind reaching Earth is ${strong ? "strongly favorable" : "ordinary"} (Bz ${sw.bz.toFixed(0)} nT, `
+          + `${Math.round(sw.speed ?? 0)} km/s)` : "";
+        const why = byKp ? `The live Kp has reached ${f1(live)}; ${what}.`
+          : byOv ? `NOAA's aurora model (OVATION) gives ${eye ? `a ${ov.over}% chance overhead here`
+            : `a ${ov.cam}% chance ${mi(ov.at_km)} mi to the ${pole}`} in the next hour${live != null ? ` (Kp ${f1(live)})` : ""}.`
+          : `Kp is ${f1(live)}, close to the ${f1(bar)} needed here, and ${swTxt}: it may climb.`;
         out.push({ item, key: `an:${k}:${Math.round(night.start)}`, kind: "aurora-now", t, at: t, now: true,
-          title: eye ? `Aurora now: Kp ${f1(live)}, overhead likely` : `Aurora now: Kp ${f1(live)}, try a camera`,
-          body: `The live Kp has reached ${f1(live)}; ${what}. ${eye ? "Look up and" : "Look low"} to the ${pole}, away from lights.`
+          title: eye ? `Aurora now: overhead likely${byKp ? ` (Kp ${f1(live)})` : ""}`
+            : `Aurora now: try a camera${byKp ? ` (Kp ${f1(live)})` : ""}`,
+          body: `${why}${byKp && swTxt ? ` Now ${swTxt}.` : ""} ${eye ? "Look up and" : "Look low"} to the ${pole}, away from lights.`
             + `${cloudTxt(t)}` });
       }
     }

@@ -462,6 +462,11 @@ class App {
         this.status.kp = "ok";
       } catch (ex) { this.kp = { ok: false, error: loadFail("Kp", ex) }; this.status.kp = O.errText(ex); }
     }
+    // aurora now (OVATION and the solar wind): only for the present
+    this.aur = null;
+    if (this.live()) {
+      try { this.aur = { ok: true, data: await O.auroraNow(p.lat, p.lon) }; } catch (ex) { this.aur = { ok: false, error: O.errText(ex) }; }
+    }
     if (p === this.place) { this.drawWx(); this.drawPlotFx(); }
     this.drawStatus();
     this.queueMerit();
@@ -482,7 +487,7 @@ class App {
     if (!sat) { this.clouds = { ok: false, error: "no satellite view here" }; this.drawClouds(); return; }
     try {
       const layer = sat.color || sat.ir, ts = await CL.times(layer), t = ts[ts.length - 1];
-      const z = 6, thumb = await CL.picture(layer, t, p.lat, p.lon, z, 128, 64);
+      const z = 6, thumb = await CL.picture(layer, ts.slice(-3).reverse(), p.lat, p.lon, z, 128, 64);
       this.clouds = { ok: true, sat, t, thumb };
     } catch (ex) { this.clouds = { ok: false, error: O.errText(ex) }; }
     if (p === this.place) this.drawClouds();
@@ -834,17 +839,45 @@ class App {
     else if (!k.ok) h += `<div class="err">${esc(k.error)}</div>`;
     else {
       const d = k.data, kp = d.kp ?? d.kp_max_tonight ?? 0;
-      const cls = d.chance === "high" ? "high" : d.chance === "some" ? "some" : "";
+      // aurora now: OVATION's chance within sight, in the dark (Sun 12°+ down), can raise the Kp rule's answer
+      const an = this.live() && this.aur?.ok ? this.aur.data : null;
+      const darkNow = A.bodyAltAz("sun", Date.now() / 1000, this.place.lat, this.place.lon).alt < -12;
+      let chance = d.chance;
+      if (an && darkNow && an.level) chance = an.level === "cam" ? (chance === "high" ? "high" : "some") : "high";
+      const cls = chance === "high" ? "high" : chance === "some" ? "some" : "";
       h += `<div class="kp ${cls}"><span class="k">Kp</span><span class="v">${d.kp == null ? f(d.kp_max_tonight, 1) : f(d.kp, 1)}</span>`
         + `<span class="kpbar ${cls}"><i style="width:${Math.min(100, Math.max(2, kp / 9 * 100))}%"></i></span></div>`;
       const n = this.night(), real = Date.now() / 1000;
       const which = n && n.end > real && n.end - real < 86400 ? "tonight" : n ? `${Z.parts(n.start, this.zone()).wd} night` : "tonight";
-      const say = { high: "AURORA LIKELY", some: "aurora possible", none: "no aurora" }[d.chance];
+      const say = { high: "AURORA LIKELY", some: "aurora possible", none: "no aurora" }[chance];
       if (d.kp_max_tonight != null) h += `<div class="when">forecast max ${f(d.kp_max_tonight, 1)} ${which}</div>`;
       const need = d.kp_needed <= 0.5 ? "any Kp will do" : d.kp_needed > 9 ? "needs Kp 9+" : `needs Kp ${f(d.kp_needed, 0)}`;
       h += `<div class="when">${say} · ${need}</div>`;
+      if (an) h += this.aurLine(an);
     }
     this.wxBox.innerHTML = h;
+  }
+
+  /** One line under Kp: OVATION's chance of aurora within sight in the next hour, and the solar wind due at Earth. */
+  aurLine(an) {
+    const o = an.ov, w = an.sw, real = Date.now() / 1000, parts = [], tip = [];
+    if (o) {
+      const pole = this.place.lat >= 0 ? "N" : "S";
+      parts.push(`now ${o.cam}% in sight`);
+      tip.push(`OVATION (NOAA), for ${this.hhmm(o.fc)}: chance of aurora overhead ${o.over}%; within ${Math.round(O.AUR.eyeKm * 0.621371)} mi `
+        + `(seen low by eye) ${o.eye}%; within ${Math.round(O.AUR.camKm * 0.621371)} mi (a camera, low to the ${pole === "N" ? "north" : "south"}) `
+        + `${o.cam}%${o.at_km ? `, at ${Math.abs(o.at_lat)}°${o.at_lat >= 0 ? "N" : "S"} ${Math.round(o.at_km * 0.621371)} mi away` : ""}`);
+    }
+    if (w) {
+      const strong = O.swStrong(w);
+      parts.push(`Bz ${w.bz > 0 ? "+" : ""}${w.bz.toFixed(0)} · ${w.speed == null ? "--" : Math.round(w.speed)} km/s${strong ? " · strong" : ""}`);
+      tip.push(`Solar wind due at Earth${w.arrive ? ` ${w.arrive > real ? `in ${Math.round((w.arrive - real) / 60)} min` : "now"}` : ""}: `
+        + `Bz ${w.bz.toFixed(1)} nT (30-min average ${w.bz30.toFixed(1)}; south, negative, feeds the aurora`
+        + `${w.south_min ? `; south for ${w.south_min} min` : ""}), ${w.speed == null ? "?" : Math.round(w.speed)} km/s, `
+        + `${w.density == null ? "?" : w.density.toFixed(1)} protons/cm³`);
+    }
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    return parts.length ? `<div class="when aur" title="${esc(tip.join(". "))}">${parts.join(" · ")}</div>` : "";
   }
 
   // ---------------------------------------------------------------- events
@@ -1001,7 +1034,7 @@ class App {
       sub.textContent = "No live satellite pictures here: the free ones cover the Americas, East Asia and Australia.";
       return;
     }
-    const v = this.cloudView ||= { ir: false, wide: false };
+    const v = this.cloudView ||= { kind: "color", wide: false, aurora: true };
     const body = el("div", { class: "body" }, m);
     const col = el("div", { class: "col" }, body);
     const ctl = el("div", { class: "ctl" }, col);
@@ -1011,45 +1044,130 @@ class App {
       return b;
     };
     const legend = el("ul", { class: "legend" }, col);
+    const key = el("div", { class: "key" }, col);
     const src = el("div", { class: "src" }, col);
-    src.append(`${sat.name} satellite via NASA GIBS · pictures arrive 30–60 min late · coastlines © OpenStreetMap contributors · `);
-    el("a", { href: "about.html#clouds", target: "_blank" }, src, "more");
     const box = el("div", { class: "map" }, body);
     const frame = el("canvas", { width: 500, height: 500 }, box);
     const over = el("canvas", { width: 500, height: 500 }, box);
+    const aurCv = el("canvas", { width: 500, height: 500 }, box);   // the aurora oval (OVATION), over the coastlines
     const svg = el("svg", { viewBox: "0 0 500 500" }, box);
+    // "still waiting" pill over the map: what it's waiting for, and after a few seconds how long, so a slow server
+    // doesn't look like a stuck page
+    const busyEl = el("div", { class: "busy" }, box);
+    busyEl.hidden = true;
+    el("i", { class: "spin" }, busyEl);
+    const busyTx = el("span", {}, busyEl), busySlow = el("small", {}, busyTx);
+    let busyAt = 0, busyT = null, busyMsg = "";
+    const busy = (msg) => {                            // null: done
+      clearInterval(busyT);
+      if (msg == null || !live()) { busyEl.hidden = true; return; }
+      if (busyEl.hidden) busyAt = Date.now();
+      busyEl.hidden = false; busyMsg = msg;
+      const tick = () => {
+        if (!live()) { clearInterval(busyT); return; }
+        const sec = Math.round((Date.now() - busyAt) / 1000);
+        busyTx.firstChild?.nodeType === 3 ? (busyTx.firstChild.data = busyMsg) : busyTx.prepend(busyMsg);
+        busySlow.textContent = sec >= 5 ? `Slow server: ${sec} s so far. A piece is skipped after 15 s.` : "";
+      };
+      tick();
+      busyT = setInterval(tick, 1000);
+    };
     let gen = 0, loopT = null;
     const stop = () => { clearTimeout(loopT); loopT = null; loopB.textContent = "▶ Last 2 hours"; loopB.classList.remove("on"); };
     const live = () => !m.hidden && m.classList.contains("clouds");
     const ago = (t) => `${this.hhmm(t)}, ${Math.max(0, Math.round((Date.now() / 1000 - t) / 60))} min ago`;
     const show = (cv) => { const c = frame.getContext("2d"); c.clearRect(0, 0, 500, 500); c.drawImage(cv, 0, 0); };
+    const kind = () => (v.kind === "color" && !sat.color ? "ir" : v.kind);
+    // the layer for the chosen kind: cloud phase is Night Microphysics once the Sun is down here, else the day recipe
+    const layerNow = () => {
+      const k = kind();
+      if (k === "phase") return A.bodyAltAz("sun", Date.now() / 1000, p.lat, p.lon).alt < 0 ? sat.night : sat.day;
+      return k === "dust" ? sat.dust : k === "ir" ? sat.ir : sat.color;
+    };
+    const NOTES = {
+      [sat.color]: ["Night: city lights sharp = clear", "Gray to white veil: high cloud; lights still showing through = thin cirrus",
+        "Pale blue: low cloud or fog", "Day: a true-color photo"],
+      [sat.ir]: ["Infrared: the colder the cloud top, the brighter, so high cloud stands out",
+        "Faint gray streaks: thin high cloud (cirrus)", "Colors: the coldest, thickest high cloud (red: storm tops)",
+        ...(sat.color ? ["Low cloud and fog can look like the ground: try Color"] : [])],
+      [sat.night]: ["Night Microphysics: sorts clouds by type at night (the day recipe while the Sun is up here)",
+        "Dark blue, purple, black: thin high ice cloud (cirrus), easy to miss by eye"],
+      [sat.day]: sat.name === "Himawari"
+        ? ["Day Microphysics: cloud phase and particle size by day (Night Microphysics after sunset here)",
+          "Burgundy, olive: thin cirrus"]
+        : ["Day Cloud Type: Day Cloud Phase Distinction with the 1.38 µm cirrus band (Night Microphysics after sunset here)",
+          "Teal: thin cirrus"],
+      [sat.dust]: ["Dust: dust and smoke dim the stars even under a clear sky",
+        "Magenta to pink: dust by day; at night its color depends on its height"],
+    };
+    const drawKey = async (layer, my) => {
+      key.innerHTML = "";
+      const u = CL.keyUrl(sat, layer);
+      if (u) {                                         // RealEarth's key, redrawn dark
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => {
+          if (my !== gen) return;
+          try { key.append(CL.darkKey(im)); } catch { el("img", { src: u, alt: "Color key" }, key); }
+          el("div", { class: "kt" }, key, `Key: SSEC RealEarth${sat.key?.[layer] ? " (GOES's, same recipe)" : ""}`);
+        };
+        im.src = u;
+        return;
+      }
+      if (layer !== sat.ir) return;
+      let sc;
+      try { sc = await CL.irScale(); } catch { return; }
+      if (my !== gen) return;
+      el("div", { class: "kt" }, key, "Cloud-top temperature, °F: colder is higher");
+      const W = 320, H = 46, cv = el("canvas", { width: W * 2, height: H * 2, style: `width:${W}px;height:${H}px` }, key);
+      const c = cv.getContext("2d"), lo = sc[0].lo, hi = sc[sc.length - 1].hi, x = (tc) => (tc - lo) / (hi - lo) * W * 2;
+      for (const e of sc) { c.fillStyle = `rgb(${e.rgb})`; c.fillRect(x(e.lo), 0, Math.ceil(x(e.hi) - x(e.lo)) + 1, 32); }
+      c.strokeStyle = "#3a4654"; c.lineWidth = 2; c.strokeRect(1, 1, W * 2 - 2, 30);
+      c.fillStyle = "#c8d2de"; c.font = "26px sans-serif"; c.textAlign = "center";
+      for (const f of [-120, -80, -40, 0, 40, 80, 120]) {
+        const px = x((f - 32) / 1.8);
+        c.fillRect(px - 1, 32, 2, 8);
+        c.fillText(`${f}`, Math.min(W * 2 - 30, Math.max(30, px)), 72);
+      }
+    };
     let ts = [], layer = "", z = 7;
     const draw = async () => {
       const my = ++gen;
       stop();
-      layer = v.ir || !sat.color ? sat.ir : sat.color;
+      layer = layerNow();
       z = v.wide ? 5 : 7;
       sub.textContent = "loading…";
       legend.innerHTML = "";
-      const say = layer === sat.ir
-        ? ["Infrared: the colder the cloud top, the brighter, so high cloud stands out",
-          "Faint gray streaks: thin high cloud (cirrus)", "Colors: the coldest, thickest high cloud (red: storm tops)",
-          "Low cloud and fog can look like the ground: try Color"]
-        : ["Night: city lights sharp = clear", "Gray to white veil: high cloud; lights still showing through = thin cirrus",
-          "Pale blue: low cloud or fog", "Day: a true-color photo"];
-      if (!sat.color) say.splice(3, 1);
-      for (const x of say) el("li", {}, legend, x);
+      for (const x of NOTES[layer] || []) el("li", {}, legend, x);
+      src.innerHTML = "";
+      src.append(CL.isRE(layer)
+        ? `${sat.name} satellite via SSEC RealEarth, University of Wisconsin · pictures arrive 10–20 min late · coastlines © OpenStreetMap contributors · `
+        : `${sat.name} satellite via NASA GIBS · pictures arrive 30–60 min late · coastlines © OpenStreetMap contributors · `);
+      el("a", { href: "about.html#clouds", target: "_blank" }, src, "more");
+      drawKey(layer, my);
+      aurCv.getContext("2d").clearRect(0, 0, 500, 500);
+      delete aurCv.dataset.lines;
+      const oc = over.getContext("2d");
+      oc.clearRect(0, 0, 500, 500);
+      CL.picture(CL.COAST, null, p.lat, p.lon, z, 500).then((coast) => {   // drawn whenever it lands
+        if (my !== gen || !live()) return;
+        oc.clearRect(0, 0, 500, 500); oc.globalAlpha = 0.6; oc.drawImage(coast, 0, 0); oc.globalAlpha = 1;
+      });
+      const onTile = (cv, n, of) => { if (my === gen && live()) { show(cv); busy(`Loading the picture: ${n} of ${of} pieces`); } };
+      busy("Getting the list of pictures");
       try {
         ts = await CL.times(layer);
-        const t = ts[ts.length - 1];
-        const [sat0, coast] = await Promise.all([CL.picture(layer, t, p.lat, p.lon, z, 500),
-          CL.picture(CL.COAST, null, p.lat, p.lon, z, 500)]);
+        if (my !== gen) return;
+        const t = ts[ts.length - 1], back = ts.slice(-3).reverse();   // a missing piece: from 10 or 20 min before
+        frame.getContext("2d").clearRect(0, 0, 500, 500);
+        busy("Loading the picture");
+        const pic = await CL.picture(layer, back, p.lat, p.lon, z, 500, 500, onTile);
         if (my !== gen || !live()) return;
-        show(sat0);
-        const oc = over.getContext("2d");
-        oc.clearRect(0, 0, 500, 500); oc.globalAlpha = 0.6; oc.drawImage(coast, 0, 0); oc.globalAlpha = 1;
-        sub.textContent = ago(t);
-      } catch (ex) { if (my === gen) sub.textContent = O.errText(ex); return; }
+        busy(null);
+        show(pic);
+        sub.textContent = ago(t) + (pic.older ? ` · ${pic.older} of ${pic.tiles} pieces from earlier` : "")
+          + (pic.missing ? ` · ${pic.missing} missing` : "");
+      } catch (ex) { if (my === gen) { busy(null); sub.textContent = O.errText(ex); } return; }
       // rings: the two largest of these that fit
       svg.innerHTML = "";
       const mpp = CL.miPerPx(p.lat, z), fit = [25, 50, 100, 200, 400, 800].filter((r) => r / mpp < 235).slice(-2);
@@ -1059,14 +1177,78 @@ class App {
       }
       el("text", { x: 250, y: 24, class: "n" }, svg, "N");
       el("circle", { cx: 250, cy: 250, r: 7, fill: "#ffd400", stroke: "#000", "stroke-width": 2.5 }, svg);   // you
+      drawAur(my);
     };
-    btn("Color", !v.ir && !!sat.color, (b) => { if (!sat.color) return; v.ir = false; mark(b); draw(); }).hidden = !sat.color;
-    btn("Infrared", v.ir || !sat.color, (b) => { v.ir = true; mark(b); draw(); });
+    // the aurora oval: OVATION's chance of aurora overhead in the next hour, as contour lines at 10%, 50% and 90%
+    // (green, yellow, red: NOAA's own colors) with a dark edge, so they stay apart from the pictures' own colors;
+    // marching squares over the 1° grid. A label says what they are, or that there's none on this map.
+    const AUR_LINES = [[10, "#3ce67a"], [50, "#ffe600"], [90, "#ff3b2f"]];
+    const drawAur = async (my) => {
+      const ac = aurCv.getContext("2d");
+      ac.clearRect(0, 0, 500, 500);
+      delete aurCv.dataset.lines;
+      if (!v.aurora) return;
+      let ov;
+      try { ov = await O.ovation(); } catch { return; }
+      if (my !== gen || !live()) return;
+      const grid = new Map();
+      for (let i = 0; i < ov.cells.length; i += 2) grid.set(ov.cells[i], ov.cells[i + 1]);
+      const val = (la, lo) => (la < -90 || la > 90 ? 0 : grid.get((((lo % 360) + 360) % 360) * 181 + la + 90) || 0);
+      const latSpan = z >= 7 ? 5 : 14, lonSpan = Math.min(90, latSpan / Math.max(0.2, Math.cos(p.lat * Math.PI / 180)));
+      const la0 = Math.floor(p.lat - latSpan), la1 = Math.ceil(p.lat + latSpan);
+      const lo0 = Math.floor(p.lon - lonSpan), lo1 = Math.ceil(p.lon + lonSpan);
+      const px = (la, lo) => CL.toPx(la, lo, p.lat, p.lon, z, 500);
+      let shown = 0;
+      for (const [thr, color] of AUR_LINES) {
+        const segs = [];
+        for (let la = la0; la < la1; la++) for (let lo = lo0; lo < lo1; lo++) {
+          const c = [[la, lo, val(la, lo)], [la, lo + 1, val(la, lo + 1)], [la + 1, lo + 1, val(la + 1, lo + 1)], [la + 1, lo, val(la + 1, lo)]];
+          const pts = [];
+          for (let e = 0; e < 4; e++) {                // the square's sides in turn: where the chance crosses thr
+            const [aLa, aLo, a] = c[e], [bLa, bLo, b] = c[(e + 1) % 4];
+            if ((a >= thr) !== (b >= thr)) {
+              const f = (thr - a) / (b - a);
+              pts.push([aLa + (bLa - aLa) * f, aLo + (bLo - aLo) * f]);
+            }
+          }
+          if (pts.length >= 2) segs.push([pts[0], pts[1]]);
+          if (pts.length === 4) segs.push([pts[2], pts[3]]);
+        }
+        if (!segs.length) continue;
+        shown++;
+        const path = new Path2D();
+        for (const [a, b] of segs) { path.moveTo(...px(...a)); path.lineTo(...px(...b)); }
+        ac.lineCap = ac.lineJoin = "round";
+        ac.strokeStyle = "rgba(0,0,0,.7)"; ac.lineWidth = 6; ac.stroke(path);
+        ac.strokeStyle = color; ac.lineWidth = 2.5; ac.stroke(path);
+      }
+      // the label, on the canvas (each percentage in its line's color)
+      ac.font = "600 17px system-ui, sans-serif";
+      ac.lineWidth = 4; ac.strokeStyle = "#000"; ac.lineJoin = "round";
+      let x = 12;
+      const say = (t, color) => { ac.strokeText(t, x, 488); ac.fillStyle = color; ac.fillText(t, x, 488); x += ac.measureText(t).width; };
+      if (!shown) say("Aurora oval: none on this map", "#c8d2de");
+      else {
+        say("Aurora chance, next hour: ", "#c8d2de");
+        AUR_LINES.forEach(([thr, color], i) => say(`${thr}%${i < 2 ? "  " : ""}`, color));
+      }
+      aurCv.dataset.lines = String(shown);            // how many of the three lines are on the map
+    };
+    const kinds = [["color", "Color"], ["ir", "Infrared"], ["phase", "Cloud phase"], ["dust", "Dust"]];
+    const kindB = kinds.map(([k, label]) => {
+      const b = btn(label, kind() === k, () => {
+        v.kind = k;
+        for (const x of kindB) x.classList.toggle("on", x === b);
+        draw();
+      });
+      b.hidden = k === "color" && !sat.color;
+      return b;
+    });
+    const aurB = btn("Aurora oval", v.aurora, () => { v.aurora = !v.aurora; aurB.classList.toggle("on", v.aurora); drawAur(gen); });
     el("span", { class: "gap" }, ctl);
     const nearB = btn("Near", !v.wide, () => { v.wide = false; nearB.classList.add("on"); wideB.classList.remove("on"); draw(); });
     const wideB = btn("Wide", v.wide, () => { v.wide = true; wideB.classList.add("on"); nearB.classList.remove("on"); draw(); });
-    function mark(b) { for (const x of ctl.querySelectorAll("button")) if (x.textContent === "Color" || x.textContent === "Infrared") x.classList.toggle("on", x === b); }
-    const loopB = el("button", { type: "button", class: "loop" }, col, "▶ Last 2 hours");
+    const loopB = el("button", { type: "button", class: "loop" }, ctl, "▶ Last 2 hours");
     loopB.addEventListener("click", async (e) => {
       e.stopPropagation();
       if (loopT) { stop(); return; }
@@ -1074,18 +1256,23 @@ class App {
       if (!last) return;
       const pick = ts.filter((t) => t >= last - 2 * 3600 && Math.round((last - t) / 600) % 2 === 0);
       loopB.textContent = "loading…";
+      busy(`Loading the last 2 hours: 0 of ${pick.length} pictures`);
       let n = 0;
-      const frames = await Promise.all(pick.map((t) => CL.picture(layer, t, p.lat, p.lon, z, 500).then((c) => {
-        if (my === gen) loopB.textContent = `loading ${++n}/${pick.length}…`;
-        return c;
+      const before = (t) => ts.filter((u) => u <= t).slice(-3).reverse();
+      const all = await Promise.all(pick.map((t) => CL.picture(layer, before(t), p.lat, p.lon, z, 500).then((c) => {
+        if (my === gen) { loopB.textContent = `loading ${++n}/${pick.length}…`; busy(`Loading the last 2 hours: ${n} of ${pick.length} pictures`); }
+        return [t, c];
       })));
       if (my !== gen || !live()) return;
+      busy(null);
+      const frames = all.filter(([, c]) => c.missing * 2 <= c.tiles);   // skip pictures mostly not there
+      if (!frames.length) { stop(); return; }
       loopB.textContent = "■ Stop"; loopB.classList.add("on");
       let i = 0;
       const step = () => {
         if (my !== gen || !live()) { stop(); return; }
-        show(frames[i]);
-        sub.textContent = ago(pick[i]);
+        show(frames[i][1]);
+        sub.textContent = ago(frames[i][0]);
         const hold = i === frames.length - 1 ? 1600 : 450;
         i = (i + 1) % frames.length;
         loopT = setTimeout(step, hold);

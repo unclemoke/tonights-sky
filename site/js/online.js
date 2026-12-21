@@ -369,6 +369,88 @@ export async function space(lat, lon, now, night, live) {
     chance };
 }
 
+// ------------------------------------------------------------------ aurora now: OVATION and the solar wind (NOAA SWPC)
+// Kp is one number for the whole planet, averaged over 3 hours. For "is it happening now, here" NOAA has two better
+// things, both free and open to browsers:
+// - OVATION (ovation_aurora_latest.json): the chance of aurora overhead on a 1° grid, worked out from the solar wind
+//   measured a million miles upstream, for some 30-90 minutes ahead. Updated every few minutes. About 150 KB.
+// - the solar wind already shifted to its arrival time at Earth (propagated-solar-wind-1-hour.json, ~7 KB): the
+//   magnetic field's north-south part Bz (south, negative, lets energy in) and the speed.
+// OVATION's number is for aurora straight up; from most places you see it low on the poleward horizon, hundreds of
+// miles away, so the useful number is the highest chance within sight (AUR.*Km). It tends to fall short in the very
+// biggest storms (May 2024), so the Kp rules stay as a backstop. The thresholds are starting points, to tune against
+// a real storm.
+export const AUR = {
+  overKm: 150, overPct: 30,         // overhead likely: this chance within this distance
+  eyeKm: 500, eyePct: 25,           // likely by eye low on the horizon (the same ~500 km as kpNeeded's view line)
+  camKm: 800, camPct: 10,           // a camera may catch it low on the horizon
+  swBz: -10, swSpeed: 450,          // the solar wind "strongly favorable": Bz averaged over 30 min, km/s
+};
+
+/** OVATION's latest map, kept small: {obs, fc (unix s), cells: [index, chance, ...]} for the cells of 3% or more,
+ *  index = (longitude 0-359) * 181 + (latitude + 90). */
+export function ovation() {
+  return cached("ovation", 300, async () => {
+    const j = await getJSON("https://services.swpc.noaa.gov/json/ovation_aurora_latest.json");
+    const cells = [];
+    for (const [lo, la, a] of j.coordinates || []) if (a >= 3) cells.push(((lo % 360) + 360) % 360 * 181 + (la + 90), a);
+    const t = (k) => parseIso(String(j[k] || "").replace(/Z?$/, "Z"));
+    return { obs: t("Observation Time"), fc: t("Forecast Time"), cells };
+  });
+}
+
+/** The solar wind due at Earth: {t (measured), arrive (at Earth), bz, bt (nT), speed (km/s), density (/cm³),
+ *  bz30 (Bz averaged over its last 30 minutes), south_min (minutes Bz has been south without a break)}. */
+export function solarWind() {
+  return cached("solarwind", 120, async () => {
+    const j = await getJSON("https://services.swpc.noaa.gov/products/geospace/propagated-solar-wind-1-hour.json");
+    const head = j[0] || [], col = (n) => head.indexOf(n);
+    const rows = j.slice(1).map((r) => ({ t: parseIso(String(r[col("time_tag")]).replace(/Z?$/, "Z")),
+      arrive: parseIso(String(r[col("propagated_time_tag")]).replace(/Z?$/, "Z")),
+      bz: num(r[col("bz")]), bt: num(r[col("bt")]), speed: num(r[col("speed")]), density: num(r[col("density")]) }))
+      .filter((r) => Number.isFinite(r.t) && r.bz != null).sort((a, b) => a.t - b.t);
+    if (!rows.length) throw new FetchError("no solar wind data");
+    const last = rows[rows.length - 1], recent = rows.filter((r) => r.t > last.t - 1800);
+    let south = 0;
+    for (let i = rows.length - 1; i >= 0 && rows[i].bz < 0; i--) south = (last.t - rows[i].t) / 60 + 1;
+    const speed = [...rows].reverse().find((r) => r.speed != null)?.speed ?? null;
+    const density = [...rows].reverse().find((r) => r.density != null)?.density ?? null;
+    return { t: last.t, arrive: Number.isFinite(last.arrive) ? last.arrive : null, bz: last.bz, bt: last.bt, speed, density,
+      bz30: recent.reduce((a, r) => a + r.bz, 0) / recent.length, south_min: Math.round(south) };
+  });
+}
+const num = (x) => (x == null || x === "" || !Number.isFinite(+x) ? null : +x);
+
+/** The aurora chances around lat / lon from an OVATION map: {over, eye, cam} (the highest chance within AUR.overKm,
+ *  eyeKm, camKm), and where the highest one in sight is: {at_lat, at_lon, at_km}. */
+export function ovationAt(ov, lat, lon) {
+  const out = { over: 0, eye: 0, cam: 0, at_lat: null, at_lon: null, at_km: null };
+  const c = ov?.cells || [];
+  for (let i = 0; i < c.length; i += 2) {
+    const la = (c[i] % 181) - 90;
+    if (Math.abs(la - lat) > 8) continue;           // 8° ~ 890 km: nothing farther is in sight
+    const lo = Math.floor(c[i] / 181), a = c[i + 1], km = distKm(lat, lon, la, lo > 180 ? lo - 360 : lo);
+    if (km > AUR.camKm) continue;
+    if (a > out.cam || (a === out.cam && km < out.at_km)) Object.assign(out, { cam: a, at_lat: la, at_lon: lo > 180 ? lo - 360 : lo, at_km: Math.round(km) });
+    if (km <= AUR.eyeKm && a > out.eye) out.eye = a;
+    if (km <= AUR.overKm && a > out.over) out.over = a;
+  }
+  return out;
+}
+
+/** The solar wind is "strongly favorable" for aurora: Bz well south for half an hour, and fast. */
+export const swStrong = (sw) => !!sw && sw.bz30 <= AUR.swBz && (sw.speed ?? 0) >= AUR.swSpeed;
+
+/** Aurora now around lat / lon: {ov: ovationAt(...) + {obs, fc}, sw: solarWind(), level: "over" | "eye" | "cam" |
+ *  null}. Either source may be missing (null); throws only when both are. */
+export async function auroraNow(lat, lon) {
+  const [ov, sw] = await Promise.allSettled([ovation(), solarWind()]);
+  if (ov.status === "rejected" && sw.status === "rejected") throw ov.reason;
+  const at = ov.status === "fulfilled" ? { ...ovationAt(ov.value, lat, lon), obs: ov.value.obs, fc: ov.value.fc } : null;
+  const level = !at ? null : at.over >= AUR.overPct ? "over" : at.eye >= AUR.eyePct ? "eye" : at.cam >= AUR.camPct ? "cam" : null;
+  return { ov: at, sw: sw.status === "fulfilled" ? sw.value : null, level };
+}
+
 // ------------------------------------------------------------------ launches (Launch Library 2)
 // Launch sites near enough to see a night launch from (km). LL2 location ids.
 export const LAUNCH_SITES = [

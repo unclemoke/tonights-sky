@@ -275,6 +275,24 @@ footer { width: 100%; max-width: 1100px; padding: 8px 12px 16px; font-size: 12px
 .modal.clouds .legend { margin: 4px 0 0; padding-left: 1.1em; font-size: 19px; line-height: 25px; color: #c8d2de;
   font-family: var(--narrow); font-stretch: condensed; }
 .modal.clouds .legend li { margin-bottom: 4px; }
+/* color key: RealEarth's picture without its title line, or the infrared temperature bar */
+.modal.clouds .key { display: flex; flex-direction: column; gap: 4px; }
+.modal.clouds .key canvas, .modal.clouds .key img { align-self: flex-start; max-width: 100%; image-rendering: pixelated; }
+.astro.round .modal.clouds .map { width: 440px; height: 440px; }   /* room for a 320 px key beside it */
+/* still waiting for the satellite pictures: a pill at the foot of the map */
+.modal.clouds .map .busy { position: absolute; left: 14px; right: 14px; bottom: 14px; margin: 0 auto; width: fit-content;
+  display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 16px; background: rgba(10, 14, 20, .88);
+  border: 1px solid #3a4654; color: var(--text); font-size: 18px; line-height: 22px; font-family: var(--narrow);
+  font-stretch: condensed; pointer-events: none; }
+.modal.clouds .map .busy[hidden] { display: none; }
+.modal.clouds .map .busy small { display: block; font-size: 15px; line-height: 19px; color: #c8d2de; }
+.modal.clouds .map .busy small:empty { display: none; }
+.modal.clouds .map .spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #3a4654;
+  border-top-color: var(--accent2); animation: clouds-spin 0.9s linear infinite; }
+@keyframes clouds-spin { to { transform: rotate(360deg); } }
+body > .modal.clouds .map .busy { font-size: 14px; line-height: 18px; bottom: 10px; }
+body > .modal.clouds .map .busy small { font-size: 12px; line-height: 16px; }
+.modal.clouds .key .kt { color: var(--dim); font-size: 16px; font-family: var(--narrow); font-stretch: condensed; }
 
 /* ------------------------------------------------------------ stacked layout (phones) */
 .astro.col { width: 100%; max-width: 640px; padding: 0 12px 8px; display: flex; flex-direction: column; gap: 14px; }
@@ -336,6 +354,7 @@ body > .modal.sky .map { width: min(500px, 100%); height: auto; aspect-ratio: 1;
 body > .modal.clouds .col { order: 2; }
 body > .modal.clouds button:not(.x) { font-size: 15px; }
 body > .modal.clouds .legend { font-size: 14px; line-height: 19px; }
+body > .modal.clouds .key .kt { font-size: 14px; }
 /* no forecast for the night: scored as if clear, so the markers go gray (astronomy only) and the words get "?" */
 .astro .gauges .gbar.unk .mk.up { border-bottom-color: #5b6573; }
 .astro .gauges .gbar.unk .mk.dn { border-top-color: #5b6573; }

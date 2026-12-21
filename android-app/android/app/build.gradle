@@ -19,8 +19,8 @@ android {
     defaultConfig {
         applicationId "com.unclemoke.tonightssky"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 7
-        versionName "1.6"
+        versionCode 8
+        versionName "1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // phones only (the JS engine's x86 builds are for emulators): keeps the APK under Cloudflare's 25 MiB per file
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }

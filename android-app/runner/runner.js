@@ -11,6 +11,7 @@
 /* global CapacitorKV, CapacitorNotifications, CapacitorGeolocation, CapacitorDevice */
 import "./shims.js";
 import * as O from "../../site/js/online.js";
+import * as A from "../../site/js/astrocalc.js";
 import * as EV from "../../site/js/events.js";
 import { migrate, wanted, reconcile, idOf, auroraBars, keyOf } from "./alerts.js";
 
@@ -129,6 +130,10 @@ async function check(why) {
   const data = {};
   data.kp = await quiet("Kp", () => O.kpData(), notes);
   if (data.kp || !need.aurora) covered.add("aurora-now");
+  // aurora now (OVATION ~150 KB, the solar wind ~7 KB): only for a Moment-of aurora alert, and only once the Sun is 6° down
+  if ((cfg.mAuroraEye || cfg.mAuroraCam) && A.bodyAltAz("sun", now, place.lat, place.lon).alt < -6) {
+    data.aur = await quiet("OVATION / solar wind", () => O.auroraNow(place.lat, place.lon), notes);
+  }
   const sites = O.sitesNear(place.lat, place.lon);
   if (need.launch && sites.length) {
     const soon = Object.values(state.planned || {}).some((p) => p.kind === "launch" && p.t - now < 3 * 3600);
@@ -147,6 +152,8 @@ async function check(why) {
 
   const next = (data.launches || []).filter((L) => L.t > now).sort((a, b) => a.t - b.t)[0];
   log.data = { kp: data.kp ? `${data.kp.kp ?? "?"} now, ${data.kp.rows.length} forecast rows` : null,
+    aurora: data.aur ? `OVATION ${data.aur.ov ? `${data.aur.ov.over}% overhead, ${data.aur.ov.cam}% in sight` : "?"}; `
+      + `solar wind ${data.aur.sw ? `Bz ${data.aur.sw.bz.toFixed(1)}, ${Math.round(data.aur.sw.speed ?? 0)} km/s` : "?"}` : null,
     launches: data.launches ? `${data.launches.length} from ${data.launches[0]?.source || "Launch Library"}`
       + (next ? `; next ${next.mission} in ${((next.t - now) / 3600).toFixed(1)} h` : "") : null,
     forecast: data.wx?.src || null, iss: data.iss ? `elements ${((now - Date.parse(data.iss.EPOCH + "Z") / 1000) / 86400).toFixed(1)} days old` : null,
